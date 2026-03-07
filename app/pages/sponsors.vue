@@ -2,7 +2,7 @@
   <div class="sponsors-page">
     <section id="sponsors" class="section-container">
       <div class="section-header">
-        <h2>{{ $t('sectionSponsors') }}</h2>
+        <h1>{{ $t('sectionSponsors') }}</h1>
         <div class="section-line"></div>
       </div>
       
@@ -16,6 +16,7 @@
           loading="lazy"
           sizes="sm:100vw md:90vw lg:900px"
         />
+        <SponsorshipManualDownload />
       </div>
     </section>
   </div>
@@ -23,6 +24,22 @@
 
 <script setup>
 import { IMAGE_URLS } from '~/utils/data'
+
+const { t } = useI18n()
+
+useHead({
+  title: () => t('sponsorsSeoTitle')
+})
+
+useSeoMeta({
+  description: () => t('sponsorsSeoDescription'),
+  ogTitle: () => t('sponsorsSeoTitle'),
+  ogDescription: () => t('sponsorsSeoDescription'),
+  ogImage: IMAGE_URLS.SPONSORS,
+  twitterTitle: () => t('sponsorsSeoTitle'),
+  twitterDescription: () => t('sponsorsSeoDescription'),
+  twitterImage: IMAGE_URLS.SPONSORS
+})
 </script>
 
 <style scoped>
@@ -41,7 +58,7 @@ import { IMAGE_URLS } from '~/utils/data'
   margin-bottom: 50px;
 }
 
-.section-header h2 {
+.section-header h1 {
   font-size: 40px;
   font-weight: 700;
   color: var(--text-color);
@@ -89,7 +106,7 @@ import { IMAGE_URLS } from '~/utils/data'
     margin-bottom: 40px;
   }
 
-  .section-header h2 {
+  .section-header h1 {
     font-size: 28px;
     margin-bottom: 15px;
   }
@@ -114,7 +131,7 @@ import { IMAGE_URLS } from '~/utils/data'
     padding: 30px 12px;
   }
 
-  .section-header h2 {
+  .section-header h1 {
     font-size: 24px;
   }
 

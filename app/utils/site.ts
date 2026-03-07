@@ -1,5 +1,6 @@
 export const EXTERNAL_LINKS = {
   telemetryMonitor: 'https://bitfsae.xin/monitor/',
+  github: 'https://github.com/totok22/BITFSAE-team-portal',
   friend: {
     fsc: 'http://www.formulastudent.com.cn/',
     saeChina: 'http://www.sae-china.org/',

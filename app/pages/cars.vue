@@ -2,7 +2,7 @@
   <div class="cars-page">
     <section id="cars" class="section-container">
       <div class="section-header">
-        <h2>{{ $t('sectionCars') }}</h2>
+        <h1>{{ $t('sectionCars') }}</h1>
         <div class="section-line"></div>
       </div>
 
@@ -185,11 +185,14 @@
 </template>
 
 <script setup lang="ts">
+import type { CarSpecs } from '~/types'
+import { IMAGE_URLS } from '~/utils/data'
+
 interface Car {
   year: string
   model: string
   image?: string
-  specs: Record<string, any>
+  specs: CarSpecs
   features?: string[]
 }
 
@@ -199,7 +202,7 @@ const { data } = await useAsyncData('cars', () =>
     .all()
 )
 
-const getSpecsScore = (specs: Record<string, any> | undefined) => {
+const getSpecsScore = (specs: CarSpecs | undefined) => {
   if (!specs) return 0
   return Object.values(specs).filter(Boolean).length
 }
@@ -211,7 +214,7 @@ const carsData = computed(() => {
     year: item.year,
     model: item.model,
     image: item.image,
-    specs: item.specs || {},
+    specs: (item.specs || {}) as CarSpecs,
     features: item.features || [],
     description: item.description || ''
   }))
@@ -235,6 +238,22 @@ const carsData = computed(() => {
 
   return Array.from(deduped.values())
 })
+
+const { t } = useI18n()
+
+useHead({
+  title: () => t('carsSeoTitle')
+})
+
+useSeoMeta({
+  description: () => t('carsSeoDescription'),
+  ogTitle: () => t('carsSeoTitle'),
+  ogDescription: () => t('carsSeoDescription'),
+  ogImage: IMAGE_URLS.CAR_E47,
+  twitterTitle: () => t('carsSeoTitle'),
+  twitterDescription: () => t('carsSeoDescription'),
+  twitterImage: IMAGE_URLS.CAR_E47
+})
 </script>
 
 <style scoped>
@@ -255,12 +274,12 @@ const carsData = computed(() => {
   margin-bottom: 60px; 
 }
 
-.section-header h2 { 
-  font-size: 48px; 
-  font-weight: 800; 
+.section-header h1 { 
+  font-size: 40px; 
+  font-weight: 700; 
   color: var(--text-color); 
   margin-bottom: 16px;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
 }
 
 .section-line { 
@@ -648,7 +667,7 @@ const carsData = computed(() => {
   .cars-page { padding-top: 70px; }
   .section-container { padding: 40px 16px; }
   .section-header { margin-bottom: 40px; }
-  .section-header h2 { font-size: 32px; }
+  .section-header h1 { font-size: 28px; }
   .section-line { width: 80px; height: 3px; }
   
   .cars-timeline {
@@ -728,7 +747,7 @@ const carsData = computed(() => {
 }
 
 @media (max-width: 480px) {
-  .section-header h2 { font-size: 28px; }
+  .section-header h1 { font-size: 24px; }
   .car-title { font-size: 20px; }
   .car-header { padding: 16px 20px; }
   .car-body { padding: 16px; }

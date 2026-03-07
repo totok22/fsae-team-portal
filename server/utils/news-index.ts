@@ -2,6 +2,7 @@ import { readdir, readFile } from 'node:fs/promises'
 import { join, posix } from 'node:path'
 import { queryCollection } from '@nuxt/content/server'
 import type { H3Event } from 'h3'
+import type { NewsCategory } from '~/types/news'
 
 export interface CachedNewsIndexItem {
   id: string
@@ -9,13 +10,14 @@ export interface CachedNewsIndexItem {
   date: string
   description: string
   image?: string
-  category?: 'news' | 'people' | 'event' | 'other'
+  category?: NewsCategory
   source?: string
   tags: string[]
   link?: string
   path: string
   searchText: string
   dateTs: number
+  hidden?: boolean
 }
 
 type NewsIndexCache = {
@@ -140,6 +142,12 @@ function splitFrontmatter(raw: string): { frontmatter: Record<string, any>, body
   return { frontmatter, body }
 }
 
+function isHiddenNews(value: any): boolean {
+  if (typeof value === 'boolean') return value
+  if (typeof value === 'string') return ['true', '1', 'yes', 'on'].includes(value.toLowerCase())
+  return false
+}
+
 async function buildNewsIndexFromFiles(): Promise<CachedNewsIndexItem[]> {
   const contentNewsDir = join(process.cwd(), 'content', 'news')
   const files = await readdir(contentNewsDir)
@@ -170,6 +178,8 @@ async function buildNewsIndexFromFiles(): Promise<CachedNewsIndexItem[]> {
       path,
       searchText: [title, description, tags.join(' '), raw].join(' ').toLowerCase(),
       dateTs: normalizeDateTimestamp(date)
+      ,
+      hidden: isHiddenNews(fm.hidden)
     } satisfies CachedNewsIndexItem
   }))
 
@@ -203,6 +213,8 @@ async function buildNewsIndexFromContent(event: H3Event): Promise<CachedNewsInde
       path,
       searchText,
       dateTs: normalizeDateTimestamp(item.date)
+      ,
+      hidden: isHiddenNews(item.hidden)
     } satisfies CachedNewsIndexItem
   })
 

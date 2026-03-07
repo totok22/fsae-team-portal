@@ -50,9 +50,14 @@ onBeforeUnmount(() => {
   box-shadow: 0 4px 20px rgba(59, 130, 246, 0.4);
 }
 
-/* 确保与目录按钮垂直对齐 */
-.toc-fab {
-  right: 32px !important;
+/* 移动端按钮位置 - 与目录按钮对齐 */
+@media (max-width: 768px) {
+  .btn-to-top {
+    bottom: 24px;
+    right: 24px;
+    width: 44px;
+    height: 44px;
+  }
 }
 
 .btn-to-top:hover {
@@ -62,14 +67,5 @@ onBeforeUnmount(() => {
 
 .btn-to-top:active {
   transform: translateY(-1px) scale(1.02);
-}
-
-@media (max-width: 768px) {
-  .btn-to-top {
-    bottom: 24px;
-    right: 24px;
-    width: 44px;
-    height: 44px;
-  }
 }
 </style>

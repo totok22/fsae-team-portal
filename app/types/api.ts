@@ -1,15 +1,8 @@
 // API 类型定义
+import type { NewsBase } from './news'
 
-export interface NewsItem {
+export interface NewsItem extends NewsBase {
   id: string
-  title: string
-  date: string
-  description?: string
-  image?: string
-  category?: 'news' | 'people' | 'event' | 'other'
-  source?: string
-  tags?: string[]
-  link?: string
   _path: string
 }
 
@@ -20,7 +13,7 @@ export interface CarItem {
   model: string
   image?: string
   category?: string
-  specs: Record<string, any>
+  specs: Record<string, unknown>
   features?: string[]
   description?: string
   _path: string

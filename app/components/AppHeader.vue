@@ -2,7 +2,7 @@
   <header :class="{ scrolled: isScrolled }">
     <div class="logo-container">
       <NuxtLink to="/" aria-label="BITFSAE 首页">
-        <img src="/assets/images/bitfsae.svg" alt="BITFSAE Logo" class="logo-img">
+        <img src="/assets/images/bitfsae.svg" alt="BITFSAE Logo" class="logo-img" width="180" height="40">
       </NuxtLink>
     </div>
 
@@ -59,6 +59,7 @@ const { currentTheme, toggleTheme, initTheme } = useTheme()
 const { openMobileMenu } = useMobileMenu()
 
 const isScrolled = ref<boolean>(false)
+let scrollRafId: number | null = null
 
 const toggleLanguage = (): void => {
   const newLang = locale.value === 'zh' ? 'en' : 'zh'
@@ -70,16 +71,24 @@ const toggleMobileMenu = (): void => {
 }
 
 const handleScroll = (): void => {
-  isScrolled.value = window.scrollY > 50
+  if (scrollRafId !== null) return
+  scrollRafId = window.requestAnimationFrame(() => {
+    isScrolled.value = window.scrollY > 50
+    scrollRafId = null
+  })
 }
 
 onMounted(() => {
   initTheme()
-  window.addEventListener('scroll', handleScroll)
+  handleScroll()
+  window.addEventListener('scroll', handleScroll, { passive: true })
 })
 
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
+  if (scrollRafId !== null) {
+    window.cancelAnimationFrame(scrollRafId)
+  }
 })
 
 </script>

@@ -9,14 +9,14 @@
 import type { ImageUrls, Slide } from '~/types'
 
 // ==================== 图片链接 ====================
-export const IMAGE_URLS: ImageUrls = {
+export const IMAGE_URLS = {
   // 轮播图
   HERO_0: 'https://img.bitfsae.xin/img/20260106143818204.jpg',
   HERO_1: 'https://img.bitfsae.xin/img/20260106223231690.jpg',
   HERO_2: 'https://img.bitfsae.xin/img/20260106223334196.jpg',
   
   // 赞助商
-  SPONSORS: 'https://img.bitfsae.xin/img/20260106151337415.png',
+  SPONSORS: 'https://img.bitfsae.xin/img/20260304142312705.png',
   
   // 微信公众号
   WECHAT_QRCODE: 'https://img.bitfsae.xin/img/20260106151635985.jpg',
@@ -32,7 +32,13 @@ export const IMAGE_URLS: ImageUrls = {
   NEWS_2025_12_11: 'https://img.bitfsae.xin/img/20260106210212589.jpg',
   NEWS_2026_01_09: 'https://img.bitfsae.xin/img/20260112142711324.jpg',
   NEWS_2026_01_12_1: 'https://img.bitfsae.xin/img/20260112142704873.jpg',
-}
+} as const satisfies ImageUrls
+
+// ==================== 下载链接 ====================
+export const DOWNLOAD_URLS = {
+  SPONSORSHIP_MANUAL_2026: 'https://img.bitfsae.xin/downloads/BITFSAE_2026_Sponsorship_Manual.pdf',
+  SPONSORSHIP_MANUAL_2026_GATEWAY: '/api/downloads/sponsorship-manual'
+} as const
 
 // ==================== 轮播图配置 ====================
 export const HERO_SLIDES: Slide[] = [

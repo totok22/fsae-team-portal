@@ -12,7 +12,6 @@ BITFSAE 车队官方网站现已开放访问，内容将持续更新。
 ::
 
 ::card{icon="i-lucide-rocket" title="在这里，你可以了解到"}
-**在这里，你可以了解到：**
 
 - :icon{.w-4.h-4 name="i-lucide-newspaper"} 车队最新动态和赛事成绩
 - :icon{.w-4.h-4 name="i-lucide-cpu"} 赛车技术与设计创新
@@ -22,32 +21,6 @@ BITFSAE 车队官方网站现已开放访问，内容将持续更新。
 
 ## 网站特性
 
-::badge{color="info" icon="i-lucide-languages"}
-中英文双语
-::
-
-&nbsp;
-
-::badge{color="success" icon="i-lucide-smartphone"}
-响应式设计
-::
-
-&nbsp;
-
-::badge{color="warning" icon="i-lucide-zap"}
-高性能优化
-::
-
-&nbsp;
-
-::badge{color="primary" icon="i-lucide-search"}
-SEO 友好
-::
-
-&nbsp;
-
-::badge{color="neutral" icon="i-lucide-palette"}
-现代化设计
-::
+:badge[中英文双语]{color="info" icon="i-lucide-languages"} · :badge[响应式设计]{color="success" icon="i-lucide-smartphone"} · :badge[高性能优化]{color="warning" icon="i-lucide-zap"} · :badge[SEO 友好]{color="primary" icon="i-lucide-search"} · :badge[现代化设计]{color="neutral" icon="i-lucide-palette"}
 
 敬请期待更多精彩内容！

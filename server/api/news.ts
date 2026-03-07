@@ -10,9 +10,10 @@ export default defineEventHandler(async (event): Promise<APIResponse<NewsItem[]>
 
   try {
     const newsIndex = await getNewsIndex(event)
+    const visibleNews = newsIndex.filter((item) => !item.hidden)
 
     // 分类筛选
-    let filteredNews: CachedNewsIndexItem[] = newsIndex
+    let filteredNews: CachedNewsIndexItem[] = visibleNews
     if (category && category !== 'all') {
       filteredNews = filteredNews.filter((item) => item.category === category)
     }

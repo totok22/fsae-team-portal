@@ -125,9 +125,14 @@
 </template>
 
 <script setup lang="ts">
+import { IMAGE_URLS } from '~/utils/data'
+
 const route = useRoute()
 const localePath = useLocalePath()
 const { t } = useI18n()
+const runtimeConfig = useRuntimeConfig()
+const siteUrl = (runtimeConfig.public.siteUrl as string).replace(/\/+$/, '')
+const pageUrl = computed(() => `${siteUrl}${route.path}`)
 
 type AdjacentArticle = {
   title: string
@@ -210,35 +215,91 @@ const scrollToHeading = (id: string) => {
 const activeHeading = ref('')
 const isTocPanelOpen = ref(false)
 const readProgress = ref(0)
+const isScrollingByClick = ref(false)
+
+let headingObserver: IntersectionObserver | null = null
+let removeScrollListener: (() => void) | null = null
 
 // Handle TOC click - scroll and close panel
 const handleTocClick = (id: string) => {
+  isScrollingByClick.value = true
+  activeHeading.value = id
   scrollToHeading(id)
   isTocPanelOpen.value = false
+  window.setTimeout(() => {
+    isScrollingByClick.value = false
+  }, 520)
 }
 
 onMounted(() => {
   // Intersection Observer for active heading
-  const headings = document.querySelectorAll('h2[id], h3[id]')
+  const headings = document.querySelectorAll<HTMLElement>('.article-content h2[id], .article-content h3[id], .article-content h4[id]')
+  if (headings.length && !activeHeading.value) {
+    activeHeading.value = headings[0]?.id || ''
+  }
+
+  const updateHeadingByScroll = () => {
+    if (!headings.length || isScrollingByClick.value) return
+    const headingOffsets = Array.from(headings)
+      .map((el) => ({ id: el.id, top: el.offsetTop }))
+      .sort((a, b) => a.top - b.top)
+    if (!headingOffsets.length) return
+
+    const current = window.scrollY + 120
+    let candidate = headingOffsets[0]?.id || ''
+    for (const item of headingOffsets) {
+      if (item.top <= current) candidate = item.id
+      else break
+    }
+    activeHeading.value = candidate
+  }
+
   const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
-        if (entry.isIntersecting) {
+        if (entry.isIntersecting && !isScrollingByClick.value) {
           activeHeading.value = entry.target.id
         }
       })
     },
-    { rootMargin: '-90px 0px -80% 0px' }
+    { rootMargin: '-90px 0px -65% 0px', threshold: [0.1, 0.4, 1] }
   )
-  headings.forEach((h) => observer.observe(h))
+  headings.forEach((h) => headingObserver?.observe(h))
 
   // Read progress tracking
   const updateProgress = () => {
     const scrollTop = window.scrollY
     const docHeight = document.documentElement.scrollHeight - window.innerHeight
     readProgress.value = docHeight > 0 ? Math.min((scrollTop / docHeight) * 100, 100) : 0
+    updateHeadingByScroll()
   }
+
   window.addEventListener('scroll', updateProgress, { passive: true })
+  removeScrollListener = () => window.removeEventListener('scroll', updateProgress)
+  updateProgress()
+})
+
+onBeforeUnmount(() => {
+  headingObserver?.disconnect()
+  headingObserver = null
+  removeScrollListener?.()
+  removeScrollListener = null
+  if (import.meta.client) {
+    document.body.style.overflow = ''
+  }
+})
+
+watch(isTocPanelOpen, (open) => {
+  if (import.meta.client) {
+    document.body.style.overflow = open ? 'hidden' : ''
+  }
+})
+
+watch(activeHeading, async (id) => {
+  if (!id || !isTocPanelOpen.value || !import.meta.client) return
+  await nextTick()
+  const activeEl = document.querySelector('.toc-panel-content li.active') as HTMLElement | null
+  activeEl?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
 })
 
 // 4. Helpers
@@ -257,15 +318,69 @@ const getCategoryLabel = (cat?: string) => {
   return (cat && map[cat]) || t('sectionNews')
 }
 
-// SEO
-useHead({
-  title: () => article.value?.title || 'News'
+const normalizeDateForSchema = (value?: string) => {
+  if (!value) return undefined
+  const matched = value.trim().match(/^(\d{4})[./-](\d{1,2})[./-](\d{1,2})$/)
+  if (!matched) return undefined
+  const [, year = '', month = '', day = ''] = matched
+  if (!year || !month || !day) return undefined
+  return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`
+}
+
+const articleTitle = computed(() => article.value?.title || t('newsPageTitle'))
+const articleDescription = computed(() => article.value?.description || t('newsSeoDescription'))
+const articleImage = computed(() => article.value?.image || IMAGE_URLS.NEWS_2026_01_12_1)
+const articlePublishedDate = computed(() => normalizeDateForSchema(article.value?.date))
+const articleSchema = computed(() => {
+  if (!article.value?.title) return null
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'NewsArticle',
+    headline: articleTitle.value,
+    description: articleDescription.value,
+    image: [articleImage.value],
+    datePublished: articlePublishedDate.value,
+    dateModified: articlePublishedDate.value,
+    mainEntityOfPage: pageUrl.value,
+    author: {
+      '@type': 'Organization',
+      name: 'BITFSAE'
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'BITFSAE',
+      logo: {
+        '@type': 'ImageObject',
+        url: `${siteUrl}/assets/images/silver-shark.svg`
+      }
+    }
+  }
 })
 
+// SEO
+useHead(() => ({
+  title: articleTitle.value,
+  script: articleSchema.value
+    ? [
+        {
+          key: 'news-article-jsonld',
+          type: 'application/ld+json',
+          textContent: JSON.stringify(articleSchema.value)
+        }
+      ]
+    : []
+}))
+
 useSeoMeta({
-  description: () => article.value?.description || '',
-  ogTitle: () => article.value?.title || 'News',
-  ogDescription: () => article.value?.description || ''
+  description: () => articleDescription.value,
+  ogTitle: () => articleTitle.value,
+  ogDescription: () => articleDescription.value,
+  ogImage: () => articleImage.value,
+  ogUrl: () => pageUrl.value,
+  ogType: 'article',
+  twitterTitle: () => articleTitle.value,
+  twitterDescription: () => articleDescription.value,
+  twitterImage: () => articleImage.value
 })
 </script>
 
@@ -506,12 +621,12 @@ useSeoMeta({
     gap: 12px;
   }
   
-  .nav-block.next { 
-    text-align: left; 
+  .nav-block.next {
+    text-align: left;
   }
   
-  .nav-block.next .nav-label { 
-    justify-content: flex-start; 
+  .nav-block.next .nav-label {
+    justify-content: flex-start;
   }
 }
 
@@ -542,6 +657,39 @@ useSeoMeta({
 
 .toc-fab:active {
   transform: translateY(-1px) scale(1.02);
+}
+
+/* 移动端目录按钮与返回顶部按钮严格对齐（同 right、同尺寸） */
+@media (max-width: 768px) {
+  .toc-fab {
+    right: 24px;
+    bottom: 80px;
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* 浅色模式下正文可读性增强 */
+[data-theme="light"] .article-content :deep(p),
+[data-theme="light"] .article-content :deep(li),
+[data-theme="light"] .article-content :deep(blockquote),
+.light .article-content :deep(p),
+.light .article-content :deep(li),
+.light .article-content :deep(blockquote) {
+  color: #334155;
+}
+
+[data-theme="light"] .article-content :deep(h1),
+[data-theme="light"] .article-content :deep(h2),
+[data-theme="light"] .article-content :deep(h3),
+[data-theme="light"] .article-content :deep(h4),
+[data-theme="light"] .article-content :deep(strong),
+.light .article-content :deep(h1),
+.light .article-content :deep(h2),
+.light .article-content :deep(h3),
+.light .article-content :deep(h4),
+.light .article-content :deep(strong) {
+  color: #0f172a;
 }
 
 
@@ -613,6 +761,7 @@ useSeoMeta({
   overflow-y: auto;
   padding: 16px 0;
   position: relative;
+  scroll-behavior: smooth;
 }
 
 .toc-progress {
@@ -622,6 +771,7 @@ useSeoMeta({
   bottom: 0;
   width: 3px;
   background: rgba(128, 128, 128, 0.1);
+  display: none;
 }
 
 .toc-progress-bar {
@@ -641,11 +791,10 @@ useSeoMeta({
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 24px 10px 20px;
+  padding: 10px 24px;
   font-size: 14px;
   color: var(--text-dim);
   text-decoration: none;
-  border-left: 3px solid transparent;
   transition: all 0.2s ease;
   line-height: 1.5;
 }
@@ -671,7 +820,6 @@ useSeoMeta({
 
 .toc-panel-content li.active a {
   color: var(--primary-color);
-  border-left-color: var(--primary-color);
   background: rgba(59, 130, 246, 0.08);
   font-weight: 600;
 }
@@ -690,12 +838,12 @@ useSeoMeta({
 /* TOC Panel Transitions */
 .toc-panel-enter-active,
 .toc-panel-leave-active {
-  transition: all 0.3s ease;
+  transition: opacity 0.28s ease;
 }
 
 .toc-panel-enter-active .toc-panel,
 .toc-panel-leave-active .toc-panel {
-  transition: transform 0.3s ease;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
 }
 
 .toc-panel-enter-from,
@@ -705,6 +853,7 @@ useSeoMeta({
 
 .toc-panel-enter-from .toc-panel,
 .toc-panel-leave-to .toc-panel {
+  opacity: 0.86;
   transform: translateX(100%);
 }
 

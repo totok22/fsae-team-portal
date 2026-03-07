@@ -1,7 +1,7 @@
 <template>
   <div class="news-page">
     <section class="section-header">
-      <h2>{{ t('newsPageTitle') }}</h2>
+      <h1>{{ t('newsPageTitle') }}</h1>
       <div class="section-line"></div>
     </section>
 
@@ -153,6 +153,8 @@
 </template>
 
 <script setup lang="ts">
+import { IMAGE_URLS } from '~/utils/data'
+
 type Category = 'all' | 'news' | 'event' | 'people' | 'other'
 
 interface NewsArticle {
@@ -168,6 +170,10 @@ interface NewsArticle {
 }
 
 const { t } = useI18n()
+const route = useRoute()
+const runtimeConfig = useRuntimeConfig()
+const siteUrl = (runtimeConfig.public.siteUrl as string).replace(/\/+$/, '')
+const pageUrl = computed(() => `${siteUrl}${route.path}`)
 
 const normalizeDateText = (date?: string) => (date || '').replace(/\./g, '-').trim()
 
@@ -315,7 +321,12 @@ useHead({
 useSeoMeta({
   description: () => t('newsSeoDescription'),
   ogTitle: () => t('newsPageTitle'),
-  ogDescription: () => t('newsSeoDescription')
+  ogDescription: () => t('newsSeoDescription'),
+  ogImage: IMAGE_URLS.NEWS_2026_01_12_1,
+  ogUrl: () => pageUrl.value,
+  twitterTitle: () => t('newsPageTitle'),
+  twitterDescription: () => t('newsSeoDescription'),
+  twitterImage: IMAGE_URLS.NEWS_2026_01_12_1
 })
 </script>
 
@@ -333,7 +344,7 @@ useSeoMeta({
   margin-bottom: 50px;
 }
 
-.section-header h2 {
+.section-header h1 {
   font-size: 40px;
   font-weight: 700;
   color: var(--text-color);
@@ -780,7 +791,7 @@ useSeoMeta({
 @media (max-width: 768px) {
   .news-page { padding: 80px 16px 40px; }
 
-  .section-header h2 {
+  .section-header h1 {
     font-size: 28px;
     margin-bottom: 15px;
   }

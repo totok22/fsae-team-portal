@@ -1,7 +1,7 @@
 export default defineNuxtPlugin(() => {
   useSeoMeta({
     author: 'BITFSAE - 北京理工大学方程式赛车队',
-    keywords: 'BITFSAE, 北京理工大学, 方程式赛车, 大学生方程式, 电动方程式, Formula SAE',
+    keywords: 'BITFSAE, 北京理工大学, 北理工，BIT，方程式赛车, 大学生方程式, 电动方程式, Formula SAE',
     ogType: 'website',
     ogSiteName: 'BITFSAE',
     twitterCard: 'summary_large_image'

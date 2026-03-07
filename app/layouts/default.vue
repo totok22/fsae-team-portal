@@ -33,7 +33,7 @@ watch(isMobileMenuOpen, (open: boolean) => {
 })
 
 // Re-initialize scroll animations on route change
-watch(route, () => {
+watch(() => route.path, () => {
   closeMobileMenu()
   setTimeout(() => {
     initScrollAnimations()

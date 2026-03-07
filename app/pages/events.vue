@@ -2,7 +2,7 @@
   <div class="events-page">
     <section id="events" class="section-container">
       <div class="section-header">
-        <h2>{{ $t('sectionEvents') }}</h2>
+        <h1>{{ $t('sectionEvents') }}</h1>
         <div class="section-line"></div>
       </div>
 
@@ -64,13 +64,30 @@
 </template>
 
 <script setup lang="ts">
+import { IMAGE_URLS } from '~/utils/data'
+
+const { t } = useI18n()
+
+useHead({
+  title: () => t('eventsSeoTitle')
+})
+
+useSeoMeta({
+  description: () => t('eventsSeoDescription'),
+  ogTitle: () => t('eventsSeoTitle'),
+  ogDescription: () => t('eventsSeoDescription'),
+  ogImage: IMAGE_URLS.HERO_1,
+  twitterTitle: () => t('eventsSeoTitle'),
+  twitterDescription: () => t('eventsSeoDescription'),
+  twitterImage: IMAGE_URLS.HERO_1
+})
 </script>
 
 <style scoped>
 .events-page { padding-top: 80px; }
 .section-container { padding: 60px 20px; max-width: 900px; margin: 0 auto; }
 .section-header { text-align: center; margin-bottom: 50px; }
-.section-header h2 { font-size: 40px; font-weight: 700; color: var(--text-color); margin-bottom: 20px; }
+.section-header h1 { font-size: 40px; font-weight: 700; color: var(--text-color); margin-bottom: 20px; }
 .section-line { width: 80px; height: 4px; background: var(--primary-color); margin: 0 auto; border-radius: 2px; }
 .events-content { line-height: 1.8; color: var(--text-color); }
 .events-intro { margin-bottom: 50px; }
@@ -109,7 +126,7 @@
   .events-page { padding-top: 70px; }
   .section-container { padding: 40px 15px; }
   .section-header { margin-bottom: 40px; }
-  .section-header h2 { font-size: 28px; margin-bottom: 15px; }
+  .section-header h1 { font-size: 28px; margin-bottom: 15px; }
   .section-line { width: 60px; height: 3px; }
   .events-content p { font-size: 15px; line-height: 1.8; }
   .events-intro { margin-bottom: 40px; }
@@ -133,7 +150,7 @@
 }
 @media (max-width: 480px) {
   .section-container { padding: 30px 12px; }
-  .section-header h2 { font-size: 24px; }
+  .section-header h1 { font-size: 24px; }
   .events-content p { font-size: 14px; }
   .events-intro p, .events-vision p { font-size: 14px; text-indent: 1.2em; }
   .events-nature { padding: 20px 15px; }

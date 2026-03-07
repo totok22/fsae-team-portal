@@ -2,7 +2,7 @@
   <div class="about-page">
     <section id="about" class="section-container">
       <div class="section-header">
-        <h2>{{ $t('sectionAbout') }}</h2>
+        <h1>{{ $t('sectionAbout') }}</h1>
         <div class="section-line"></div>
       </div>
       
@@ -40,6 +40,22 @@
 
 <script setup>
 import { IMAGE_URLS } from '~/utils/data'
+
+const { t } = useI18n()
+
+useHead({
+  title: () => t('aboutSeoTitle')
+})
+
+useSeoMeta({
+  description: () => t('aboutSeoDescription'),
+  ogTitle: () => t('aboutSeoTitle'),
+  ogDescription: () => t('aboutSeoDescription'),
+  ogImage: IMAGE_URLS.WECHAT_QRCODE,
+  twitterTitle: () => t('aboutSeoTitle'),
+  twitterDescription: () => t('aboutSeoDescription'),
+  twitterImage: IMAGE_URLS.WECHAT_QRCODE
+})
 </script>
 
 <style scoped>
@@ -58,7 +74,7 @@ import { IMAGE_URLS } from '~/utils/data'
   margin-bottom: 50px;
 }
 
-.section-header h2 {
+.section-header h1 {
   font-size: 40px;
   font-weight: 700;
   color: var(--text-color);
@@ -181,7 +197,7 @@ import { IMAGE_URLS } from '~/utils/data'
     padding: 40px 15px;
   }
 
-  .section-header h2 {
+  .section-header h1 {
     font-size: 28px;
     margin-bottom: 15px;
   }
@@ -234,7 +250,7 @@ import { IMAGE_URLS } from '~/utils/data'
     padding: 30px 12px;
   }
 
-  .section-header h2 {
+  .section-header h1 {
     font-size: 24px;
   }
 

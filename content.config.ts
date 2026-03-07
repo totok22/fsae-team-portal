@@ -14,6 +14,7 @@ export default defineContentConfig({
                 source: z.string().optional(),
                 tags: z.array(z.string()).optional(),
                 link: z.string().optional(),
+                hidden: z.boolean().optional().default(false),
                 body: z.record(z.any()).optional() // Ensure body is passed through schema
             })
         }),

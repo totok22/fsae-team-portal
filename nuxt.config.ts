@@ -5,7 +5,7 @@ import { visualizer } from 'rollup-plugin-visualizer'
 
 
 
-const studioEnabled = process.env.NUXT_STUDIO === 'true' 
+const studioEnabled = process.env.NUXT_STUDIO === 'true' // Windows 下 nuxt-component-meta 仍有路径问题
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
@@ -90,7 +90,12 @@ export default defineNuxtConfig({
   // 字体配置，由于国内网络问题，禁用远程下载以防止启动超时
   fonts: {
     providers: {
-      google: false
+      google: false,
+      googleicons: false,
+      bunny: false,
+      fontshare: false,
+      fontsource: false,
+      adobe: false
     },
     families: [
       {
@@ -112,9 +117,10 @@ export default defineNuxtConfig({
   ],
 
   i18n: {
+    baseUrl: 'https://bitfsae.xin',
     locales: [
-      { code: 'en', file: 'en.json', name: 'English' },
-      { code: 'zh', file: 'zh.json', name: '简体中文' }
+      { code: 'en', file: 'en.json', name: 'English', language: 'en-US' },
+      { code: 'zh', file: 'zh.json', name: '简体中文', language: 'zh-CN' }
     ],
     defaultLocale: 'zh',
     strategy: 'prefix_except_default',
@@ -191,6 +197,9 @@ export default defineNuxtConfig({
         clientSecret: ''
       }
     },
+    // 3. IndexNow 配置（可通过环境变量覆盖）
+    indexnowKey: process.env.NUXT_INDEXNOW_KEY || 'fc0dc79414c346beba9e3e0272dce1c5',
+    indexnowSyncSecret: process.env.NUXT_INDEXNOW_SYNC_SECRET || '',
     // studio 的 runtimeConfig 由 nuxt-studio 模块自动注入，不要在此手动定义
     // （手动定义会覆盖模块默认值，导致缺少 repository.private 等字段）
     public: {
@@ -256,6 +265,7 @@ export default defineNuxtConfig({
     '/news/**': process.env.NODE_ENV === 'development' ? {} : { swr: 3600 },
 
     // API 路由缓存（开发环境禁用，避免调试时命中陈旧缓存）
+    '/api/downloads/**': { headers: { 'cache-control': 'no-store' } },
     '/api/news': process.env.NODE_ENV === 'development' ? {} : { swr: 1800 },  // 30分钟
     '/api/cars': process.env.NODE_ENV === 'development' ? {} : { swr: 7200 },  // 2小时
     '/api/events': process.env.NODE_ENV === 'development' ? {} : { swr: 3600 } // 1小时

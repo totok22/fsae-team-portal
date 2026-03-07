@@ -1,24 +1,24 @@
 <template>
   <div class="home-page">
     <!-- 轮播图 -->
-    <section class="hero">
+    <section class="home-hero">
       <div class="hero-slider">
-        <div class="hero-slides" :style="slideTransform">
+        <div class="hero-slides" :style="slideTrackStyle">
           <div
             v-for="(slide, index) in heroSlides"
             :key="index"
             class="hero-slide"
+            :style="slideItemStyle"
           >
-            <NuxtImg
+            <img
               :src="slide.image"
               :alt="slide.alt"
               class="hero-slide-image"
               :class="{ 'animate-zoom': currentIndex === index }"
-              format="webp"
-              quality="90"
               :loading="index === 0 ? 'eager' : 'lazy'"
               :fetchpriority="index === 0 ? 'high' : 'auto'"
-              sizes="100vw"
+              decoding="async"
+              draggable="false"
             />
           </div>
         </div>
@@ -74,6 +74,7 @@
         sizes="sm:100vw md:90vw lg:900px"
         format="webp,jpg"
       />
+      <SponsorshipManualDownload />
     </div>
   </div>
 </template>
@@ -83,6 +84,10 @@ import { HERO_SLIDES, IMAGE_URLS } from '~/utils/data'
 import type { Slide } from '~/types'
 
 const { t } = useI18n()
+const route = useRoute()
+const runtimeConfig = useRuntimeConfig()
+const siteUrl = (runtimeConfig.public.siteUrl as string).replace(/\/+$/, '')
+const pageUrl = computed(() => `${siteUrl}${route.path}`)
 const heroSlides: Slide[] = HERO_SLIDES
 const slideDuration = 5000
 
@@ -96,10 +101,21 @@ watch(currentIndex, () => {
   progressKey.value++
 })
 
-const slideTransform = computed(() => {
+const slideTrackStyle = computed(() => {
+  const count = Math.max(heroSlides.length, 1)
+  const step = 100 / count
+
   return {
-    transform: `translateX(-${currentIndex.value * 33.333}%)`,
+    width: `${count * 100}%`,
+    transform: `translateX(-${currentIndex.value * step}%)`,
     transition: 'transform 0.8s cubic-bezier(0.4, 0, 0.2, 1)'
+  }
+})
+
+const slideItemStyle = computed(() => {
+  const count = Math.max(heroSlides.length, 1)
+  return {
+    width: `${100 / count}%`
   }
 })
 
@@ -118,7 +134,11 @@ useSeoMeta({
   description: () => t('heroDesc'),
   ogTitle: () => t('heroTitle'),
   ogDescription: () => t('heroDesc'),
-  ogImage: 'https://img.bitfsae.xin/img/20260106143818204.jpg'
+  ogImage: 'https://img.bitfsae.xin/img/20260106143818204.jpg',
+  ogUrl: () => pageUrl.value,
+  twitterTitle: () => t('heroTitle'),
+  twitterDescription: () => t('heroDesc'),
+  twitterImage: 'https://img.bitfsae.xin/img/20260106143818204.jpg'
 })
 </script>
 
@@ -127,7 +147,7 @@ useSeoMeta({
   padding-top: 0;
 }
 
-.hero {
+.home-hero {
   position: relative;
   height: 100vh;
   width: 100%;
@@ -139,8 +159,7 @@ useSeoMeta({
 
 .hero-slider {
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
   width: 100%;
   height: 100%;
   z-index: 0;
@@ -150,13 +169,12 @@ useSeoMeta({
 
 .hero-slides {
   display: flex;
-  width: 300%;
   height: 100%;
   transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .hero-slide {
-  width: 33.333%;
+  flex: 0 0 auto;
   height: 100%;
   position: relative;
   overflow: hidden;
@@ -165,9 +183,13 @@ useSeoMeta({
 .hero-slide-image {
   width: 100%;
   height: 100%;
+  display: block;
   object-fit: cover;
   object-position: center;
   transform: scale(1);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  image-rendering: auto;
 }
 
 .hero-slide-image.animate-zoom {
@@ -240,7 +262,7 @@ useSeoMeta({
 }
 
 /* 英文模式下增加单词间距 */
-html[lang="en"] .hero-title {
+html[lang^="en"] .hero-title {
   letter-spacing: 0.02em;
   word-spacing: 0.15em;
 }

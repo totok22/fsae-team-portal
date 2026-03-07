@@ -2,6 +2,7 @@
 title: MDC组件完整测试
 description: 测试所有 MDC 组件的渲染效果，包括图片样式
 category: news
+hidden: true
 date: 2026.02.08
 image: https://img.bitfsae.xin/img/20260106143818204.jpg
 ---
@@ -20,23 +21,19 @@ image: https://img.bitfsae.xin/img/20260106143818204.jpg
 
 这是一个 :badge[新功能] 徽章，还有 :badge[v2.0]{color="success"} 版本徽章。
 
-### 块级 Badge 间距示例
+### Badge 分隔与换行示例
 
-**方式一：使用 `&nbsp;` 空行分隔（推荐，简单直观）**
+**方式一：内联 badge + `<br />`（推荐）**
 
-::badge{color="info" icon="i-lucide-languages"}
-中英文双语
-::
+:badge[中英文双语]{color="info" icon="i-lucide-languages"}<br />
 
-&nbsp;
+:badge[响应式设计]{color="success" icon="i-lucide-smartphone"}<br />
 
-::badge{color="success" icon="i-lucide-smartphone"}
-响应式设计
-::
+:badge[高性能优化]{color="warning" icon="i-lucide-zap"}
 
-**方式二：使用内联 badge 放在同一段落中（适合紧凑排列）**
+**方式二：使用内联 badge + 空格/点分隔（适合紧凑排列）**
 
-:badge[中英文双语]{color="info" icon="i-lucide-languages"} :badge[响应式设计]{color="success" icon="i-lucide-smartphone"} :badge[高性能优化]{color="warning" icon="i-lucide-zap"}
+:badge[中英文双语]{color="info" icon="i-lucide-languages"} · :badge[响应式设计]{color="success" icon="i-lucide-smartphone"} · :badge[高性能优化]{color="warning" icon="i-lucide-zap"}
 
 ## Card 卡片
 
@@ -140,7 +137,7 @@ image: https://img.bitfsae.xin/img/20260106143818204.jpg
   :::
 ::
 
-### 6. HTML ![]() 标签 (自定义控制)
+### 6. HTML标签 (自定义控制)
 
 如果需要更精细的控制（如宽度百分比），可以直接使用 HTML 标签。
 
@@ -321,117 +318,65 @@ npm run build
 
 ---
 
-## 高级样式测试
+## 高级样式测试（MDC 增强版）
 
-### 文本居中
-
-::center
-这段文字是居中对齐的，适用于标题、引用或特殊内容展示。
-::
+### 文本位置（`::center` / `::left` / `::right`）
 
 ::center
-![居中图片](https://img.bitfsae.xin/img/20260106143818204.jpg){width="400"}
+:m-span[这段文字使用 `::center` 居中展示，适合标题或强调段落。]{preset="accent" size="lg"}
 ::
-
-### 字体颜色 (html 方式)
-
-<span style="color:#ef4444;">红色文本</span> · <span style="color:#22c55e;">绿色文本</span> · <span style="color:#3b82f6;">蓝色文本</span> · <span style="color:#f97316;">橙色文本</span> · <span style="color:#a855f7;">紫色文本</span>
-
-### 字体颜色 (MDC 方式)
-
-:m-span[红色文本]{color="#ef4444"} · :m-span[绿色文本]{color="#22c55e"} · :m-span[蓝色文本]{color="#3b82f6"} · :m-span[橙色文本]{color="#f97316"} · :m-span[紫色文本]{color="#a855f7"}
-
-
-### 背景颜色  (html 方式)
-
-<span style="background:linear-gradient(120deg,#ffd700 0%,#ffec8b 100%);padding:2px 8px;border-radius:4px;color:#1a1a1a;">高亮文本</span>
-
-<span style="background:rgba(59,130,246,.15);padding:2px 8px;border-radius:4px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;color:#2563eb;">代码风格</span>
-
-### 背景颜色 (MDC 方式)
-
-:m-span[高亮文本]{preset="highlight"}
-:m-span[代码风格]{preset="code"}
-
-### 字体大小  (html 方式)
-
-<span style="font-size:.75rem;">小号字体</span> · <span style="font-size:1rem;">正常字体</span> · <span style="font-size:1.25rem;">大号字体</span> · <span style="font-size:1.5rem;">超大字体</span> · <span style="font-size:2rem;font-weight:700;">巨型字体</span>
-
-
-### 字体大小 (MDC 方式)
-
-:m-span[小号字体]{size="sm"} · :m-span[正常字体]{size="base"} · :m-span[大号字体]{size="lg"} · :m-span[超大字体]{size="xl"} · :m-span[巨型字体]{size="2xl" weight="700"}
-
-### 组合样式  (html 方式)
-
-<span style="background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff;padding:4px 12px;border-radius:6px;font-weight:600;font-size:.875rem;">重要提示</span>
-
-<span style="background:#22c55e;color:#fff;padding:4px 12px;border-radius:20px;font-size:.75rem;font-weight:600;">成功状态</span>
-
-### 组合样式 (MDC 方式)
-
-:m-span[重要提示]{preset="important"}
-
-:m-span[成功状态]{preset="success"}
-
-### 高亮文本换行方法
-
-MDC方式的高亮文本如果需要换行，有以下几种方法：
-
-**方法1：使用多个 m-span 组件**
-
-:m-span[这是第一行高亮文本]{preset="highlight"}
-:m-span[这是第二行高亮文本]{preset="highlight"}
-
-**方法2：使用 HTML br 标签配合 span**
-
-<span style="background:linear-gradient(120deg,#ffd700 0%,#ffec8b 100%);padding:2px 8px;border-radius:4px;color:#1a1a1a;">这是第一行高亮文本<br>这是第二行高亮文本</span>
-
-**方法3：使用多个 m-span 配合 display:block**
-
-<div>
-  <span style="display:block;background:linear-gradient(120deg,#ffd700 0%,#ffec8b 100%);padding:2px 8px;border-radius:4px;color:#1a1a1a;margin-bottom:4px;">第一行高亮文本</span>
-  <span style="display:block;background:linear-gradient(120deg,#ffd700 0%,#ffec8b 100%);padding:2px 8px;border-radius:4px;color:#1a1a1a;">第二行高亮文本</span>
-</div>
-
-**方法4：使用自定义样式类（推荐用于多行）**
-
-<div class="highlight-block">
-  <p>第一行高亮内容</p>
-  <p>第二行高亮内容</p>
-</div>
-
-<style>
-.highlight-block {
-  background: linear-gradient(120deg, rgba(255, 215, 0, 0.2) 0%, rgba(255, 236, 139, 0.2) 100%);
-  border-left: 4px solid #ffd700;
-  padding: 12px 16px;
-  border-radius: 0 8px 8px 0;
-  margin: 16px 0;
-}
-.highlight-block p {
-  margin: 4px 0;
-  color: var(--text-color);
-}
-.highlight-block p:first-child {
-  margin-top: 0;
-}
-.highlight-block p:last-child {
-  margin-bottom: 0;
-}
-</style>
-
-### 左对齐 / 右对齐
-
-### 左对齐 / 右对齐
 
 ::left
-这段文字是左对齐的，适用于常规正文内容。
+:m-span[这段文字使用 `::left` 左对齐，适合正文说明。]{colorPreset="slate" tone="normal"}
 ::
 
 ::right
-这段文字是右对齐的，适用于日期、签名等。
+:m-span[这段文字使用 `::right` 右对齐，适合日期、落款。]{colorPreset="zinc" tone="muted"}
 ::
+
+### 文字颜色（预设 + 自定义 HEX）
+
+:m-span[红色预设]{colorPreset="red"} · :m-span[蓝色预设]{colorPreset="blue"} · :m-span[紫色预设]{colorPreset="purple"} · :m-span[青色预设]{colorPreset="cyan"}
+
+:m-span[自定义品牌蓝 #0ea5e9]{color="#0ea5e9"} · :m-span[自定义深灰 #334155]{color="#334155"}
+
+### 背景色（预设 + 自定义）
+
+:m-span[蓝色浅底]{bgPreset="blue" colorPreset="indigo" px="8px" py="2px" radius="6px"} · :m-span[绿色浅底]{bgPreset="green" colorPreset="green" px="8px" py="2px" radius="6px"}
+
+:m-span[自定义背景 #fef3c7]{bg="#fef3c7" color="#92400e" px="8px" py="2px" radius="6px"} · :m-span[自定义渐变背景]{bg="linear-gradient(90deg,#dbeafe,#ede9fe)" color="#1e3a8a" px="10px" py="2px" radius="8px"}
+
+### 字体深浅（tone）与大小（size）
+
+:m-span[faint]{tone="faint"} · :m-span[muted]{tone="muted"} · :m-span[normal]{tone="normal"} · :m-span[strong]{tone="strong" weight="700"}
+
+:m-span[xs]{size="xs"} · :m-span[sm]{size="sm"} · :m-span[base]{size="base"} · :m-span[lg]{size="lg"} · :m-span[xl]{size="xl"} · :m-span[2xl]{size="2xl" weight="700"} · :m-span[3xl]{size="3xl" weight="700"}
+
+### 常用组合样式（预设 preset）
+
+:m-span[highlight 高亮]{preset="highlight"} · :m-span[code 代码风]{preset="code"} · :m-span[warn 警示]{preset="warn"}
+
+:m-span[important 重要提示]{preset="important"} · :m-span[success 成功状态]{preset="success"} · :m-span[info 信息提示]{preset="info"} · :m-span[ghost 弱化文本]{preset="ghost"}
+
+### 多行/换行写法（解决“挤在一起”）
+
+**方式 1：内联 `m-span` + `<br />`（推荐，不拉伸背景）**
+
+:m-span[第一行（inline）]{preset="highlight"}<br />
+
+:m-span[第二行（inline）]{preset="highlight"}
+
+**方式 2：结合 `::center` 与 `<br />`，做多行居中**
+
+::center
+:m-span[多行居中标题 · 第一行]{preset="accent" size="xl" weight="700"}<br />
+
+:m-span[多行居中标题 · 第二行]{preset="accent" size="lg"}
+::
+
+**方式 3：同段内紧凑排版（需要手动加入分隔）**
+
+:m-span[标签A]{bgPreset="blue" colorPreset="indigo" px="8px" py="2px" radius="9999px"} :m-span[标签B]{bgPreset="purple" colorPreset="purple" px="8px" py="2px" radius="9999px"} :m-span[标签C]{bgPreset="green" colorPreset="green" px="8px" py="2px" radius="9999px"}
 
 ### 数学公式（需要KaTeX支持）
 

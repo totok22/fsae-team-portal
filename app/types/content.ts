@@ -1,22 +1,14 @@
 // Content 类型定义
+import type { NewsBase } from './news'
 
 interface BaseContent {
   id?: string
   path?: string
   _path?: string
-  body?: Record<string, any>
+  body?: Record<string, unknown>
 }
 
-export interface NewsContent extends BaseContent {
-  title: string
-  date: string
-  description?: string
-  image?: string
-  category?: 'news' | 'people' | 'event' | 'other'
-  source?: string
-  tags?: string[]
-  link?: string
-}
+export interface NewsContent extends BaseContent, NewsBase {}
 
 export interface CarContent extends BaseContent {
   title: string
@@ -24,7 +16,7 @@ export interface CarContent extends BaseContent {
   model: string
   image?: string
   category?: string
-  specs?: Record<string, any>
+  specs?: Record<string, unknown>
   features?: string[]
   description?: string
 }
