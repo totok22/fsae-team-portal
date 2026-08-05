@@ -3,6 +3,14 @@
 
 /* --- 全局样式 --- */
 
+@font-face {
+    font-family: 'Sonic Extra Bold';
+    src: url('/fonts/Sonic/Sonic-Extra-Bold-BT.ttf') format('truetype');
+    font-weight: 800;
+    font-style: normal;
+    font-display: swap;
+}
+
 /* ... Animations ... */
 
 /* Hide global layout TOC on news detail pages to prevent duplicates */
@@ -11,35 +19,67 @@ body:has(.news-detail-page) .layout-toc {
     display: none !important;
 }
 
-/* --- Telemetry / Friend Links Enhancements --- */
+/* --- Footer Actions / Friend Links Enhancements --- */
 
-/* 遥测入口优化 */
-.telemetry-entry {
+.footer-actions-row {
+    width: 100%;
+    margin-top: 30px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 24px;
+}
+
+.footer-action-item {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.footer-action-item h3 {
+    margin: 0 0 12px;
+    text-align: left;
+}
+
+.footer-icon-entry {
     background: var(--card-bg);
     border: 1px solid var(--glass-border);
-    padding: 10px 20px;
-    border-radius: 50px;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
     display: inline-flex;
+    justify-content: center;
     align-items: center;
-    gap: 10px;
     transition: all 0.3s ease;
-    font-size: 13px;
     color: var(--text-dim);
-    text-decoration: none;
-    margin-top: 40px;
+    text-decoration: none !important;
+    cursor: pointer;
 }
 
-.telemetry-entry:hover {
-    border-color: var(--primary-color) !important;
-    color: var(--primary-color) !important;
-    background: rgba(0, 122, 255, 0.05) !important;
+.footer-icon-entry:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    background: rgba(var(--primary-rgb), 0.05);
 }
 
-/* GitHub 入口按钮 - 与遥测按钮一致的 hover 效果 */
-.github-entry:hover {
-    border-color: var(--primary-color) !important;
-    color: var(--primary-color) !important;
-    background: rgba(0, 122, 255, 0.05) !important;
+.footer-icon-entry:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+}
+
+@media (max-width: 1000px) {
+    .footer-actions-row {
+        max-width: 420px;
+    }
+
+    .footer-action-item {
+        align-items: center;
+    }
+
+    .footer-action-item h3 {
+        text-align: center;
+    }
 }
 
 .friend-link {
@@ -57,13 +97,25 @@ body:has(.news-detail-page) .layout-toc {
 /* --- Animation Utility Classes --- */
 .animate-on-scroll {
     opacity: 0;
-    transform: translateY(30px);
-    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+    transform: translate3d(0, 22px, 0);
+    transition:
+        opacity 0.42s cubic-bezier(0.2, 0, 0, 1),
+        transform 0.42s cubic-bezier(0.2, 0, 0, 1);
+    will-change: opacity, transform;
 }
 
 .animate-on-scroll.visible {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
+    will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-on-scroll {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
 }
 
 body {
@@ -137,9 +189,10 @@ body::before {
 
 /* --- 导航栏 --- */
 header {
-    padding: 15px 50px;
-    display: flex;
-    justify-content: space-between;
+    padding: 15px 24px;
+    display: grid;
+    grid-template-columns: minmax(160px, 1fr) auto minmax(160px, 1fr);
+    column-gap: 18px;
     align-items: center;
     background: var(--header-glass);
     position: fixed;
@@ -147,22 +200,29 @@ header {
     box-sizing: border-box;
     top: 0;
     z-index: 100;
-    backdrop-filter: blur(10px) saturate(140%);
-    -webkit-backdrop-filter: blur(10px) saturate(140%);
-    border-bottom: none;
-    transition: all 0.3s ease;
+    backdrop-filter: blur(14px) saturate(150%);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    border-bottom: 0;
+    transition:
+        background 0.55s cubic-bezier(0.2, 0, 0, 1),
+        backdrop-filter 0.55s cubic-bezier(0.2, 0, 0, 1),
+        -webkit-backdrop-filter 0.55s cubic-bezier(0.2, 0, 0, 1),
+        box-shadow 0.55s cubic-bezier(0.2, 0, 0, 1);
     height: 70px;
+}
+
+header.visual-top {
+    background: linear-gradient(180deg, rgba(6, 10, 16, 0.34), rgba(6, 10, 16, 0));
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
 }
 
 header.scrolled {
     background: var(--header-glass-scrolled);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-    padding: 8px 50px;
-    height: 56px;
-}
-
-header.scrolled .logo-container {
-    height: 32px;
+    backdrop-filter: blur(20px) saturate(170%);
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.07);
 }
 
 /* --- 主导航菜单 --- */
@@ -186,6 +246,25 @@ header.scrolled .logo-container {
     text-shadow: var(--header-text-shadow);
 }
 
+header.visual-top .main-nav li a,
+header.visual-top .control-btn,
+header.visual-top .mobile-menu-btn {
+    color: rgba(255, 255, 255, 0.82);
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.32);
+}
+
+header.visual-top .main-nav li a:hover,
+header.visual-top .control-btn:hover,
+header.visual-top .mobile-menu-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+header.visual-top .mobile-menu-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.18);
+}
+
 .main-nav li a:hover {
     color: var(--text-color);
     background: var(--card-bg);
@@ -193,6 +272,10 @@ header.scrolled .logo-container {
 
 .main-nav li a.active {
     color: var(--primary-color);
+}
+
+header.visual-top .main-nav li a.active {
+    color: #ffffff;
 }
 
 .main-nav li a.active::after {
@@ -313,6 +396,7 @@ header.scrolled .logo-container {
     align-items: center;
     max-width: 200px;
     overflow: hidden;
+    justify-self: start;
 }
 
 /* Fix for wrapped link */
@@ -329,17 +413,22 @@ header.scrolled .logo-container {
     transition: filter 0.4s ease;
 }
 
+header.visual-top .logo-img {
+    filter: invert(1) brightness(1.25) drop-shadow(0 1px 12px rgba(0, 0, 0, 0.28));
+}
+
 .nav-controls {
     display: flex;
     gap: 15px;
     align-items: center;
+    justify-self: end;
 }
 
 .control-btn {
-    background: var(--card-bg);
-    border: 1px solid var(--glass-border);
-    color: var(--text-color);
-    padding: 0 16px;
+    background: transparent;
+    border: 0;
+    color: var(--text-dim);
+    padding: 0 14px;
     border-radius: 8px;
     cursor: pointer;
     font-size: 14px;
@@ -354,8 +443,8 @@ header.scrolled .logo-container {
 }
 
 .control-btn:hover {
-    background: rgba(var(--primary-glow), 0.1);
-    border-color: var(--primary-color);
+    color: var(--text-color);
+    background: var(--card-bg);
 }
 
 /* --- 弹窗样式 --- */
@@ -464,8 +553,8 @@ footer {
 
 .footer-content {
     display: grid;
-    grid-template-columns: 1.2fr 1fr 1.5fr;
-    gap: 60px;
+    grid-template-columns: 1.15fr 0.95fr 1.3fr;
+    gap: 48px;
     max-width: 1200px;
     margin: 0 auto 60px;
     text-align: left;
@@ -521,7 +610,7 @@ footer {
 /* 社交媒体图片 */
 .social-media-container {
     width: 100%;
-    max-width: 450px;
+    max-width: 520px;
 }
 
 .media-image {
@@ -587,10 +676,17 @@ footer {
 
     .social-media-container {
         margin: 0 auto;
+        max-width: 100%;
     }
 
     .main-nav {
         display: none;
+    }
+
+    header {
+        display: flex;
+        justify-content: space-between;
+        column-gap: 0;
     }
 
     .mobile-menu-btn {
@@ -607,31 +703,37 @@ footer {
 
     /* 导航栏优化 */
     header {
-        padding: 12px 15px;
+        padding: 10px 12px;
+        height: 62px;
     }
 
     .logo-container {
-        max-width: 150px;
+        max-width: min(52vw, 168px);
     }
 
     .logo-img {
-        height: 32px;
+        height: 34px;
     }
 
     .nav-controls {
-        gap: 10px;
+        gap: 6px;
     }
 
     .control-btn {
-        padding: 0 12px;
+        padding: 0 8px;
         font-size: 12px;
-        height: 36px;
-        min-width: 50px;
+        height: 34px;
+        min-width: 38px;
     }
 
     .mobile-menu-btn {
-        padding: 8px 12px;
-        font-size: 20px;
+        width: 36px;
+        height: 34px;
+        padding: 0;
+        font-size: 19px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
 
     /* 移动端菜单优化 */
@@ -691,7 +793,7 @@ footer {
 
     .media-image {
         width: 100%;
-        max-width: 350px;
+        max-width: 400px;
     }
 
     .beian-strip {
@@ -704,7 +806,7 @@ footer {
 
 /* --- 内容区段样式 --- */
 .section-container {
-    padding: 100px 50px;
+    padding: 80px 50px;
     max-width: 1400px;
     margin: 0 auto;
     width: 100%;
@@ -746,7 +848,7 @@ footer {
 .car-card {
     background: var(--card-bg);
     border: 1px solid var(--glass-border);
-    border-radius: 20px;
+    border-radius: 18px;
     overflow: hidden;
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     position: relative;
@@ -785,51 +887,6 @@ footer {
 
 /* --- 动态/新闻区段 --- */
 
-/* Minimal Events Style */
-.events-minimal {
-    display: flex;
-    flex-direction: column;
-    gap: 40px;
-    max-width: 800px;
-    margin: 0 auto;
-}
-
-.event-row {
-    display: flex;
-    gap: 40px;
-    padding-bottom: 40px;
-    border-bottom: 1px solid var(--glass-border);
-    align-items: baseline;
-}
-
-.event-row:last-child {
-    border-bottom: none;
-}
-
-.event-year {
-    font-size: 24px;
-    font-weight: 900;
-    color: var(--primary-color);
-    min-width: 80px;
-    text-align: right;
-}
-
-.event-detail h3 {
-    margin: 0 0 10px;
-    font-size: 20px;
-    color: var(--text-color);
-}
-
-.event-detail p {
-    color: var(--text-dim);
-    margin: 0;
-    font-size: 15px;
-}
-
-.event-detail .desc {
-    margin-top: 10px;
-    line-height: 1.6;
-}
 
 /* --- MDC / Prose 组件样式 --- */
 /* Nuxt UI Prose 组件通过 Tailwind Variants 提供样式 */
@@ -857,59 +914,25 @@ footer {
   color: var(--text-color, #e2e8f0);
 }
 
-/* =====================================================
-   MDC Steps 统一重绘（修复线条穿数字、深浅色观感不一致）
-   ===================================================== */
-.prose :where(.steps) {
-    position: relative;
-    margin: 2rem 0;
-    padding-left: 2.25rem;
-    border-left: 2px solid rgba(148, 163, 184, 0.35);
+/* Article content supplements (non-Tailwind elements) */
+.article-content :where(kbd) {
+    display: inline-block;
+    padding: 0.125rem 0.35rem;
+    font: 0.75rem ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    color: #24292f;
+    background: #f6f8fa;
+    border: 1px solid #d0d7de;
+    border-bottom-color: #afb8c1;
+    border-radius: 0.25rem;
+    box-shadow: inset 0 -1px 0 #afb8c1;
 }
 
-.prose :where(.steps h3) {
-    position: relative;
-    counter-increment: step;
-    margin: 0 0 1rem;
-    font-size: 2.25rem;
-    line-height: 1.2;
-    font-weight: 800;
-    color: var(--text-color);
+.article-content :where(.prose-span) {
+    max-width: 100%;
+    vertical-align: baseline;
 }
 
-.prose :where(.steps h3)::before {
-    content: counter(step);
-    position: absolute;
-    left: -3.25rem;
-    top: 0.1rem;
-    width: 2rem;
-    height: 2rem;
-    border-radius: 9999px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1rem;
-    font-weight: 800;
-    color: #0ea5e9;
-    background: rgba(14, 165, 233, 0.15);
-    box-shadow: 0 0 0 5px var(--bg-color);
-}
-
-.prose :where(.steps p) {
-    margin: 0 0 2rem;
-    color: var(--text-dim);
-    font-size: 1.75rem;
-    line-height: 1.7;
-}
-
-/* 轻色主题下仍保持与深色近似的层次感 */
-[data-theme="light"] .prose :where(.steps),
-.light .prose :where(.steps) {
-    border-left-color: rgba(100, 116, 139, 0.45);
-}
-
-[data-theme="light"] .prose :where(.steps h3)::before,
-.light .prose :where(.steps h3)::before {
-    background: rgba(14, 165, 233, 0.12);
-    box-shadow: 0 0 0 5px #ffffff;
+.article-content :where(.prose-span[style*="2rem"],
+.article-content .prose-span[style*="2.25rem"]) {
+    line-height: 1.25;
 }

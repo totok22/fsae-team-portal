@@ -1,7 +1,7 @@
 import { ref } from 'vue'
 
 export function useTheme() {
-    const currentTheme = ref<'light' | 'dark'>('dark')
+    const currentTheme = ref<'light' | 'dark'>('light')
 
     const syncThemeClasses = (theme: 'light' | 'dark') => {
         const root = document.documentElement
@@ -26,12 +26,9 @@ export function useTheme() {
 
     const initTheme = (): void => {
         if (import.meta.client) {
-            const stored = localStorage.getItem('theme')
-            const attrTheme = document.documentElement.getAttribute('data-theme')
-            const normalizedTheme: 'light' | 'dark' = stored === 'light' || attrTheme === 'light' ? 'light' : 'dark'
-            setTheme(normalizedTheme)
+            setTheme('light')
         } else {
-            setTheme('dark')
+            setTheme('light')
         }
     }
 

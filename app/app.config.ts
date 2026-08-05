@@ -5,243 +5,217 @@ export default defineAppConfig({
       primary: 'sky'
     },
 
-    // 自定义 Prose 组件主题 - 美化优化
+    // 自定义 Prose 组件主题 - 接近 GitHub Markdown 的阅读样式
     prose: {
-      // Callout (Note/Tip/Warning/Caution) 美化
       callout: {
         slots: {
           base: [
-            'group relative block px-5 py-4 rounded-xl text-sm/6 my-5 last:mb-0',
-            '[&_code]:text-xs/5 [&_code]:bg-default [&_pre]:bg-default',
-            '[&>div]:my-2.5 [&_ul]:my-2.5 [&_ol]:my-2.5 [&>*]:last:!mb-0',
-            '[&_ul]:ps-4.5 [&_ol]:ps-4.5 [&_li]:my-0',
-            'shadow-sm transition-all duration-200',
-            'hover:shadow-md',
-            'bg-white/90 dark:bg-neutral-900 border border-neutral-200/70 dark:border-neutral-700/70 text-default'
+            'group relative block my-5 rounded-md border border-s-4 px-4 py-3 text-sm/6',
+            '[&_code]:text-xs/5 [&_pre]:bg-transparent',
+            '[&>div]:my-2 [&_ul]:my-2 [&_ol]:my-2 [&>*]:last:!mb-0',
+            '[&_ul]:ps-4.5 [&_ol]:ps-4.5 [&_li]:my-0'
           ],
-          icon: [
-            'size-5 shrink-0 align-sub me-2 inline-block',
-            'transition-colors'
-          ],
-          externalIcon: [
-            'size-4 align-top absolute right-3 top-3 pointer-events-none',
-            'transition-colors'
-          ]
+          icon: 'size-5 shrink-0 align-sub me-2 inline-block',
+          externalIcon: 'size-4 align-top absolute right-3 top-3 pointer-events-none'
         }
       },
 
-      // Collapsible 美化 - 解决按钮简陋问题
       collapsible: {
         slots: {
-          root: 'my-5 rounded-xl border border-neutral-200/70 dark:border-neutral-700/70 bg-white/90 dark:bg-neutral-900 overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-200',
+          root: 'my-4 overflow-hidden rounded-md border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-slate-200 dark:bg-white',
           trigger: [
-            'group relative w-full rounded-none inline-flex items-center gap-2.5 px-5 py-3.5',
-            'text-default hover:text-highlighted text-sm font-semibold',
-            'hover:bg-neutral-100/60 dark:hover:bg-neutral-800/60',
+            'group relative inline-flex w-full cursor-pointer items-center gap-2.5 rounded-none px-4 py-3',
+            'text-sm font-semibold text-slate-900 hover:bg-sky-50 dark:text-slate-900 dark:hover:bg-sky-50',
             'focus-visible:ring-2 focus-visible:ring-primary focus:outline-none',
-            'transition-all duration-200',
-            'cursor-pointer'
+            'transition-colors duration-150'
           ],
-          triggerIcon: 'size-4.5 shrink-0 text-primary group-data-[state=open]:rotate-180 transition-transform duration-300',
+          triggerIcon: 'size-4.5 shrink-0 text-sky-600 group-data-[state=open]:rotate-180 transition-transform duration-200',
           triggerLabel: 'truncate',
-          content: 'px-5 pb-4 *:first:mt-2.5 *:last:mb-0 *:my-1.5 border-t border-neutral-200/50 dark:border-neutral-700/50 text-default'
+          content: 'border-t border-slate-200 px-4 pb-4 text-slate-700 *:first:mt-3 *:last:mb-0 *:my-1.5 dark:border-slate-200 dark:text-slate-700'
         }
       },
 
-      // Steps 美化 - 简洁紧凑步骤
       steps: {
-        base: 'flex flex-col gap-3 my-6 [counter-reset:step]',
+        base: 'my-5 flex flex-col gap-2.5 [counter-reset:step]',
         variants: {
           level: {
             '3': [
-              // 每个步骤包装成紧凑卡片
               '[&>h3]:[counter-increment:step]',
               '[&>h3]:relative',
               '[&>h3]:flex',
               '[&>h3]:items-center',
-              '[&>h3]:gap-1',
-              '[&>h3]:p-1',
-              '[&>h3]:rounded-lg',
-              '[&>h3]:bg-white/30',
-              'dark:[&>h3]:bg-neutral-900/30',
-              '[&>h3]:border',
-              '[&>h3]:border-neutral-200/30',
-              'dark:[&>h3]:border-neutral-700/30',
-              // 圆圈样式 - 更小更紧凑
+              '[&>h3]:gap-2.5',
+              '[&>h3]:mb-0',
+              '[&>h3]:mt-0',
+              '[&>h3]:text-base',
+              '[&>h3]:font-semibold',
+              '[&>h3]:text-slate-900',
+              'dark:[&>h3]:text-slate-900',
               '[&>h3]:before:content-[counter(step)]',
               '[&>h3]:before:flex',
               '[&>h3]:before:items-center',
               '[&>h3]:before:justify-center',
               '[&>h3]:before:shrink-0',
-              '[&>h3]:before:size-10',
-              '[&>h3]:before:rounded-lg',
-              '[&>h3]:before:font-bold',
-              '[&>h3]:before:text-sm',
+              '[&>h3]:before:size-6',
+              '[&>h3]:before:rounded-full',
+              '[&>h3]:before:border',
+              '[&>h3]:before:border-sky-200',
+              '[&>h3]:before:bg-sky-100',
+              '[&>h3]:before:text-xs',
+              '[&>h3]:before:font-semibold',
+              '[&>h3]:before:text-sky-700',
               '[&>h3]:before:tabular-nums',
-              '[&>h3]:before:text-white',
-              '[&>h3]:before:bg-gradient-to-br',
-              '[&>h3]:before:from-primary',
-              '[&>h3]:before:to-primary/70',
-              '[&>h3]:before:shadow-md',
-              '[&>h3]:before:shadow-primary/20',
-              // 标题文字
-              '[&>h3]:text-highlighted',
-              '[&>h3]:font-semibold',
-              '[&>h3]:text-base',
-              // 隐藏锚点图标
+              'dark:[&>h3]:before:border-sky-200',
+              'dark:[&>h3]:before:bg-sky-100',
+              'dark:[&>h3]:before:text-sky-700',
               '[&>h3>a>span.absolute]:hidden',
-              // 步骤内容 - 减少间距
-              '[&>h3+*]:mt-0',
-              '[&>h3+*]:ml-10',
-              '[&>h3+*]:text-default',
-              '[&>h3+*]:text-sm',
-              '[&>h3+*]:leading-relaxed'
+              '[&>*:not(h3)]:ml-[34px]',
+              '[&>*:not(h3)]:max-w-[calc(100%-34px)]',
+              '[&>*:not(h3)]:my-0',
+              '[&>p]:text-[15px]',
+              '[&>p]:leading-6',
+              '[&>p]:text-slate-700',
+              'dark:[&>p]:text-slate-700'
             ].join(' ')
           }
         }
       },
 
-      // Tabs 美化 - 圆角边框容器
       tabs: {
         slots: {
-          root: 'my-5 gap-0 rounded-xl border border-neutral-200/70 dark:border-neutral-700/70 bg-white/85 dark:bg-neutral-900 overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-200'
+          root: 'my-5 gap-0 overflow-hidden rounded-md border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-slate-200 dark:bg-white'
         }
       },
 
-      // TabsItem 美化
       tabsItem: {
-        base: 'p-5 text-sm/6 text-default *:first:!mt-0 *:last:!mb-0'
+        base: 'p-4 text-sm/6 text-slate-700 *:first:!mt-0 *:last:!mb-0 dark:text-slate-700'
       },
 
-      // Card 美化 - 圆角阴影
       card: {
         slots: {
           base: [
-            'group relative block my-5 p-5 sm:p-6 border border-neutral-200/80 dark:border-neutral-700/80 rounded-xl bg-white dark:bg-neutral-900',
-            'shadow-sm hover:shadow-md',
-            'transition-all duration-200'
+            'group relative my-5 block rounded-md border border-slate-200 bg-white p-4 sm:p-5',
+            'text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors duration-150 hover:border-sky-300 hover:bg-sky-50/40',
+            'dark:border-slate-200 dark:bg-white dark:text-slate-700 dark:hover:border-sky-300'
           ],
-          icon: 'size-6 mb-2 block',
-          title: 'text-highlighted font-semibold text-base',
-          description: 'text-[15px] text-muted *:first:mt-0 *:last:mb-0 *:my-1',
-          externalIcon: [
-            'size-4 align-top absolute right-3 top-3 text-dimmed pointer-events-none',
-            'transition-colors'
-          ]
+          icon: 'mb-2 block size-5 text-sky-600 dark:text-sky-600',
+          title: 'text-base font-semibold text-slate-900 dark:text-slate-900',
+          description: 'text-[15px] text-slate-600 *:first:mt-0 *:last:mb-0 *:my-1 dark:text-slate-600',
+          externalIcon: 'absolute right-3 top-3 size-4 align-top text-sky-500/70 pointer-events-none'
         }
       },
 
-      // CardGroup 美化 - 响应式网格
       cardGroup: {
-        base: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 my-5 *:my-0'
+        base: 'my-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 *:my-0'
       },
 
-      // Badge 美化
       badge: {
-        base: 'rounded-full font-semibold'
+        base: 'rounded-md border border-sky-200 bg-sky-50 font-medium text-sky-700 dark:border-sky-200 dark:bg-sky-50 dark:text-sky-700'
       },
 
-      // Code (inline) 美化
       code: {
-        base: 'px-1.5 py-0.5 text-sm font-mono font-medium rounded-md inline-block bg-primary/10 text-primary'
+        base: 'inline rounded-md bg-[rgba(175,184,193,0.2)] px-1.5 py-0.5 font-mono text-[0.875em] text-slate-800'
       },
 
-      // Pre (code block) 美化
       pre: {
         slots: {
-          root: 'relative my-5 group',
-          header: 'flex items-center gap-1.5 border border-default/60 bg-elevated border-b-0 relative rounded-t-md px-4 py-3',
-          filename: 'text-default text-sm/6',
+          root: 'group relative my-5',
+          header: 'relative flex items-center gap-1.5 rounded-t-md border border-b-0 border-slate-200 bg-slate-50 px-4 py-2.5',
+          filename: 'text-sm/6 text-slate-600',
           icon: 'size-4 shrink-0',
-          copy: 'absolute top-[11px] right-[11px] lg:opacity-0 lg:group-hover:opacity-100 transition',
-          base: 'group font-mono text-sm/6 border border-default/60 bg-neutral-950 text-neutral-100 dark:bg-neutral-900 dark:text-neutral-100 rounded-md px-4 py-3.5 whitespace-pre-wrap break-words overflow-x-auto focus:outline-none'
+          copy: 'absolute right-[11px] top-[9px] transition lg:opacity-0 lg:group-hover:opacity-100',
+          base: 'overflow-x-auto whitespace-pre rounded-md border border-slate-200 bg-[#f6f8fa] px-4 py-3.5 font-mono text-sm/6 text-slate-800 focus:outline-none'
         }
       },
 
-      // Blockquote 美化
       blockquote: {
-        base: 'border-s-4 border-primary/50 ps-5 italic text-default my-6 bg-primary/5 py-3 rounded-r-lg'
+        base: 'my-5 rounded-r-md border-s-4 border-sky-400 bg-sky-50/60 py-2 ps-4 pe-4 text-slate-700 [&>p]:my-2 [&>p]:leading-relaxed dark:border-sky-400 dark:bg-sky-50/60 dark:text-slate-700'
       },
 
-      // Img 美化 - 圆角阴影
       img: {
         slots: {
-          base: 'rounded-lg w-full shadow-sm hover:shadow-md transition-shadow duration-200',
-          overlay: 'fixed inset-0 bg-default/75 backdrop-blur-sm will-change-opacity',
-          content: 'fixed inset-0 flex items-center justify-center cursor-zoom-out focus:outline-none',
-          zoomedImage: 'w-full h-auto max-w-[95vw] max-h-[95vh] object-contain rounded-lg shadow-xl'
+          base: 'w-full cursor-zoom-in rounded-md border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition duration-200 hover:border-sky-300 hover:shadow-[0_10px_28px_rgba(14,116,144,0.14)] dark:border-slate-200',
+          overlay: 'fixed inset-0 cursor-zoom-out bg-slate-950/85 backdrop-blur-md will-change-opacity',
+          content: 'fixed inset-0 flex cursor-zoom-out items-center justify-center p-4 focus:outline-none sm:p-8',
+          zoomedImage: 'h-auto max-h-[92vh] w-auto max-w-[94vw] select-none rounded-lg object-contain shadow-[0_24px_80px_rgba(0,0,0,0.45)] ring-1 ring-white/10'
         }
       },
 
-      // H1 美化
       h1: {
         slots: {
-          base: 'text-4xl text-highlighted font-bold mb-8 scroll-mt-[calc(45px+var(--ui-header-height))] lg:scroll-mt-(--ui-header-height)'
+          base: 'mb-6 border-b border-slate-200 pb-3 text-3xl font-semibold leading-tight text-slate-950 scroll-mt-[calc(45px+var(--ui-header-height))] dark:border-slate-200 dark:text-slate-950 lg:scroll-mt-(--ui-header-height)'
         }
       },
 
-      // H2 美化
       h2: {
         slots: {
           base: [
-            'relative text-2xl text-highlighted font-bold mt-12 mb-6 scroll-mt-[calc(48px+45px+var(--ui-header-height))] lg:scroll-mt-[calc(48px+var(--ui-header-height))]',
+            'relative mt-8 mb-4 border-b border-slate-200 pb-2 text-2xl font-semibold leading-tight text-slate-950 scroll-mt-[calc(48px+45px+var(--ui-header-height))] lg:scroll-mt-[calc(48px+var(--ui-header-height))]',
             '[&>a]:focus-visible:outline-primary [&>a>code]:border-dashed hover:[&>a>code]:border-primary hover:[&>a>code]:text-primary',
             '[&>a>code]:transition-colors'
           ]
         }
       },
 
-      // H3 美化
       h3: {
         slots: {
           base: [
-            'relative text-xl text-highlighted font-bold mt-8 mb-3 scroll-mt-[calc(32px+45px+var(--ui-header-height))] lg:scroll-mt-[calc(32px+var(--ui-header-height))]',
+            'relative mt-6 mb-2 text-xl font-semibold leading-tight text-slate-950 scroll-mt-[calc(32px+45px+var(--ui-header-height))] lg:scroll-mt-[calc(32px+var(--ui-header-height))]',
             '[&>a]:focus-visible:outline-primary [&>a>code]:border-dashed hover:[&>a>code]:border-primary hover:[&>a>code]:text-primary',
             '[&>a>code]:transition-colors'
           ]
         }
       },
 
-      // P 美化
       p: {
-        base: 'my-5 leading-7 text-pretty text-default'
+        base: 'my-3 text-pretty leading-7 text-slate-700'
       },
 
-      // Hr 美化
       hr: {
-        base: 'border-t border-default my-12'
+        base: 'my-8 border-t border-slate-200'
       },
 
-      // A 美化
       a: {
         base: [
-          'text-primary border-b border-transparent hover:border-primary font-medium',
+          'font-medium text-[#0969da] underline-offset-2 hover:underline dark:text-[#58a6ff]',
           'focus-visible:outline-primary',
           'transition-colors'
         ]
       },
 
-      // Table 美化
       table: {
         slots: {
-          root: 'relative my-5 overflow-x-auto rounded-lg border border-neutral-200/70 dark:border-neutral-700/70 bg-white/90 dark:bg-neutral-900 shadow-sm',
-          base: 'w-full border-separate border-spacing-0 rounded-lg text-default'
+          root: 'relative my-5 overflow-x-auto rounded-md border border-slate-200 bg-white',
+          base: 'w-full border-collapse text-sm text-slate-700'
         }
       },
 
-      // Ul 美化
+      thead: {
+        base: 'bg-slate-50'
+      },
+
+      tr: {
+        base: 'even:bg-slate-50/60'
+      },
+
+      th: {
+        base: 'py-2.5 px-4 font-semibold text-sm text-slate-900 text-left border-b border-slate-200'
+      },
+
+      td: {
+        base: 'py-2.5 px-4 text-sm border-b border-slate-100 [&_code]:text-xs/5 [&_p]:my-0 [&_p]:leading-6'
+      },
+
       ul: {
-        base: 'list-disc ps-6 my-5 marker:text-primary/50'
+        base: 'my-3 list-disc ps-6 marker:text-sky-500 [&_ul]:marker:text-sky-400'
       },
 
-      // Ol 美化
       ol: {
-        base: 'list-decimal ps-6 my-5 marker:text-primary/60 marker:font-semibold'
+        base: 'my-3 list-decimal ps-6 marker:text-sky-600 [&_ol]:marker:text-sky-500'
       },
 
-      // Li 美化
       li: {
-        base: 'my-1.5 ps-1.5 leading-7 [&>ul]:my-0'
+        base: 'my-0.5 ps-1 leading-7 text-slate-700 [&>ul]:my-0'
       }
     }
   }

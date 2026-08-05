@@ -1,52 +1,44 @@
 <template>
-  <header :class="{ scrolled: isScrolled }">
+  <header :class="{ scrolled: isScrolled, 'visual-top': hasVisualHeader && !isScrolled }">
     <div class="logo-container">
       <NuxtLink to="/" aria-label="BITFSAE 首页">
-        <img src="/assets/images/bitfsae.svg" alt="BITFSAE Logo" class="logo-img" width="180" height="40">
+        <img :src="SITE_ASSETS.brandLogo" alt="BITFSAE Logo" class="logo-img" width="180" height="40">
       </NuxtLink>
     </div>
 
     <nav class="main-nav">
       <ul>
         <li>
-          <NuxtLink :to="$localePath('/')" :class="{ active: $route.name === 'index' }">
+          <NuxtLink :to="$localePath('/')" :class="{ active: isActivePath('/') }">
             {{ $t('navHome') }}
           </NuxtLink>
         </li>
         <li>
-          <NuxtLink :to="$localePath('/news')" :class="{ active: typeof $route.name === 'string' && $route.name.includes('news') }">
+          <NuxtLink :to="$localePath('/news')" :class="{ active: isActivePath('/news', true) }">
             {{ $t('navNews') }}
           </NuxtLink>
         </li>
         <li>
-          <NuxtLink :to="$localePath('/about')" :class="{ active: $route.name === 'about' }">
+          <NuxtLink :to="$localePath('/about')" :class="{ active: isActivePath('/about') }">
             {{ $t('navAbout') }}
           </NuxtLink>
         </li>
         <li>
-          <NuxtLink :to="$localePath('/events')" :class="{ active: $route.name === 'events' }">
+          <NuxtLink :to="$localePath('/events')" :class="{ active: isActivePath('/events') }">
             {{ $t('navEvents') }}
           </NuxtLink>
         </li>
         <li>
-          <NuxtLink :to="$localePath('/cars')" :class="{ active: $route.name === 'cars' }">
+          <NuxtLink :to="$localePath('/cars')" :class="{ active: isActivePath('/cars') }">
             {{ $t('navCars') }}
-          </NuxtLink>
-        </li>
-        <li>
-          <NuxtLink :to="$localePath('/sponsors')" :class="{ active: $route.name === 'sponsors' }">
-            {{ $t('navSponsors') }}
           </NuxtLink>
         </li>
       </ul>
     </nav>
 
     <div class="nav-controls">
-      <button class="control-btn" @click="toggleLanguage">
+      <button class="control-btn language-control" type="button" @click="toggleLanguage">
         {{ $t('langLabel') }}
-      </button>
-      <button class="control-btn" @click="toggleTheme">
-        {{ currentTheme === 'dark' ? $t('themeLight') : $t('themeDark') }}
       </button>
       <button class="mobile-menu-btn" @click="toggleMobileMenu">☰</button>
     </div>
@@ -54,12 +46,31 @@
 </template>
 
 <script setup lang="ts">
+import { SITE_ASSETS } from '~/utils/site'
+
 const { locale, setLocale } = useI18n()
-const { currentTheme, toggleTheme, initTheme } = useTheme()
 const { openMobileMenu } = useMobileMenu()
+const route = useRoute()
 
 const isScrolled = ref<boolean>(false)
 let scrollRafId: number | null = null
+
+const visualHeaderPaths = new Set(['/', '/about', '/news', '/events', '/cars'])
+
+const normalizedPath = computed(() => {
+  const path = route.path.replace(/\/+$/, '') || '/'
+  return path.replace(/^\/en(?=\/|$)/, '') || '/'
+})
+
+const hasVisualHeader = computed(() => visualHeaderPaths.has(normalizedPath.value))
+
+const isActivePath = (path: string, includeChildren = false): boolean => {
+  if (includeChildren) {
+    return normalizedPath.value === path || normalizedPath.value.startsWith(`${path}/`)
+  }
+
+  return normalizedPath.value === path
+}
 
 const toggleLanguage = (): void => {
   const newLang = locale.value === 'zh' ? 'en' : 'zh'
@@ -73,15 +84,18 @@ const toggleMobileMenu = (): void => {
 const handleScroll = (): void => {
   if (scrollRafId !== null) return
   scrollRafId = window.requestAnimationFrame(() => {
-    isScrolled.value = window.scrollY > 50
+    isScrolled.value = window.scrollY > 30
     scrollRafId = null
   })
 }
 
 onMounted(() => {
-  initTheme()
   handleScroll()
   window.addEventListener('scroll', handleScroll, { passive: true })
+})
+
+watch(() => route.path, () => {
+  handleScroll()
 })
 
 onUnmounted(() => {
@@ -95,7 +109,7 @@ onUnmounted(() => {
 
 <style scoped>
 .main-nav {
-  margin: 0 40px;
+  margin: 0;
 }
 
 .main-nav a {

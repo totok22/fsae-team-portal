@@ -126,6 +126,8 @@
 
 <script setup lang="ts">
 import { IMAGE_URLS } from '~/utils/data'
+import { SITE_ASSETS } from '~/utils/site'
+import type { NewsCategory } from '~/types/news'
 
 const route = useRoute()
 const localePath = useLocalePath()
@@ -134,6 +136,22 @@ const runtimeConfig = useRuntimeConfig()
 const siteUrl = (runtimeConfig.public.siteUrl as string).replace(/\/+$/, '')
 const pageUrl = computed(() => `${siteUrl}${route.path}`)
 
+type NewsArticle = {
+  id?: string
+  path?: string
+  _path?: string
+  title?: string
+  date?: string
+  description?: string
+  image?: string
+  category?: NewsCategory
+  source?: string
+  tags?: string[]
+  link?: string
+  hidden?: boolean | string
+  body?: any
+}
+
 type AdjacentArticle = {
   title: string
   path: string
@@ -141,7 +159,7 @@ type AdjacentArticle = {
 } | null
 
 type NewsDetailPayload = {
-  article: any
+  article: NewsArticle | null
   prev: AdjacentArticle
   next: AdjacentArticle
 }
@@ -159,24 +177,69 @@ const contentPath = computed(() => {
   return normalizePath(`/news/${slug}`)
 })
 
-// 1. Fetch Article + Adjacent in one request
-const slugParam = computed(() => {
-  const rawSlug = route.params.slug
-  return Array.isArray(rawSlug) ? rawSlug.join('/') : String(rawSlug || '')
-})
-
 const { data: detailData, error, status } = await useAsyncData<NewsDetailPayload | null>(
   () => `news-detail-${contentPath.value}`,
   async () => {
-    if (!slugParam.value) return null
-    const response = await $fetch<{ data: NewsDetailPayload | null, error?: string }>(`/api/news/${slugParam.value}`)
-    if (response?.error) {
-      throw createError({ statusCode: 404, statusMessage: response.error })
+    const article = await queryCollection('news')
+      .path(contentPath.value)
+      .first() as NewsArticle | null
+
+    if (!article) {
+      throw createError({ statusCode: 404, statusMessage: 'Article not found' })
     }
-    return response?.data || null
+
+    const isHiddenNews = (value: unknown): boolean => {
+      if (typeof value === 'boolean') return value
+      if (typeof value === 'string') {
+        return ['true', '1', 'yes', 'on'].includes(value.toLowerCase())
+      }
+      return false
+    }
+
+    const normalizeDateTimestamp = (value?: string) => {
+      const ts = Date.parse(value || '')
+      return Number.isNaN(ts) ? 0 : ts
+    }
+
+    const allArticles = await queryCollection('news')
+      .order('date', 'DESC')
+      .all() as NewsArticle[]
+
+    const visibleArticles = allArticles
+      .filter(item => !isHiddenNews(item.hidden))
+      .sort((a, b) => normalizeDateTimestamp(b.date) - normalizeDateTimestamp(a.date))
+
+    const currentPath = normalizePath(article.path || article._path || contentPath.value)
+    const navigationPool = isHiddenNews(article.hidden) ? [] : visibleArticles
+    const currentIndex = navigationPool.findIndex(item => normalizePath(item.path || item._path) === currentPath)
+
+    const prevItem = currentIndex >= 0 && currentIndex < navigationPool.length - 1
+      ? navigationPool[currentIndex + 1]
+      : null
+    const nextItem = currentIndex > 0
+      ? navigationPool[currentIndex - 1]
+      : null
+
+    return {
+      article,
+      prev: prevItem?.title && (prevItem.path || prevItem._path)
+        ? {
+            title: prevItem.title,
+            path: prevItem.path || prevItem._path || '/',
+            date: prevItem.date
+          }
+        : null,
+      next: nextItem?.title && (nextItem.path || nextItem._path)
+        ? {
+            title: nextItem.title,
+            path: nextItem.path || nextItem._path || '/',
+            date: nextItem.date
+          }
+        : null
+    }
   },
   {
-    watch: [slugParam],
+    watch: [contentPath],
     default: () => null
   }
 )
@@ -351,7 +414,9 @@ const articleSchema = computed(() => {
       name: 'BITFSAE',
       logo: {
         '@type': 'ImageObject',
-        url: `${siteUrl}/assets/images/silver-shark.svg`
+        url: `${siteUrl}${SITE_ASSETS.organizationLogo}`,
+        width: 512,
+        height: 512
       }
     }
   }
@@ -372,6 +437,7 @@ useHead(() => ({
 }))
 
 useSeoMeta({
+  title: () => articleTitle.value,
   description: () => articleDescription.value,
   ogTitle: () => articleTitle.value,
   ogDescription: () => articleDescription.value,
@@ -667,29 +733,6 @@ useSeoMeta({
     width: 44px;
     height: 44px;
   }
-}
-
-/* 浅色模式下正文可读性增强 */
-[data-theme="light"] .article-content :deep(p),
-[data-theme="light"] .article-content :deep(li),
-[data-theme="light"] .article-content :deep(blockquote),
-.light .article-content :deep(p),
-.light .article-content :deep(li),
-.light .article-content :deep(blockquote) {
-  color: #334155;
-}
-
-[data-theme="light"] .article-content :deep(h1),
-[data-theme="light"] .article-content :deep(h2),
-[data-theme="light"] .article-content :deep(h3),
-[data-theme="light"] .article-content :deep(h4),
-[data-theme="light"] .article-content :deep(strong),
-.light .article-content :deep(h1),
-.light .article-content :deep(h2),
-.light .article-content :deep(h3),
-.light .article-content :deep(h4),
-.light .article-content :deep(strong) {
-  color: #0f172a;
 }
 
 

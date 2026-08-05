@@ -7,6 +7,10 @@
 当前文件：
 
 - `silver-shark.svg`
+- `silver-shark-sky.svg`
+- `silver-shark-icon-180.png`
+- `silver-shark-seo.png`
+- `silver-shark-withname.png`
 - `bitfsae.svg`
 - `beian-icon.png`
 - `link-icon.svg`
@@ -54,6 +58,10 @@
 维护以下站点级资源与链接：
 
 - `SITE_ASSETS.favicon`
+- `SITE_ASSETS.brandLogo`
+- `SITE_ASSETS.appleTouchIcon`
+- `SITE_ASSETS.organizationLogo`
+- `SITE_ASSETS.webManifest`
 - `EXTERNAL_LINKS.telemetryMonitor`
 - `EXTERNAL_LINKS.github`
 - `EXTERNAL_LINKS.friend.*`
@@ -71,6 +79,7 @@
 ## 资源位置对应关系
 
 - 图标 / Logo / favicon：`public/assets/images/`
+- PWA manifest：`public/site.webmanifest`
 - 字体：`public/fonts/`
 - KaTeX：`public/assets/katex/`
 - 首页轮播、二维码、赞助图、下载链接：`app/utils/data.ts`
@@ -81,4 +90,4 @@
 
 - 项目结构：`docs/ARCHITECTURE.md`
 - 内容写法：`docs/CONTENT-GUIDE.md`
-- 部署与交接：`docs/DEPLOYMENT.md`
+- 公开源码说明：`README.md`

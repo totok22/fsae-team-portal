@@ -21,8 +21,8 @@
 
 ### 2.1 访问 Studio
 
-1. 打开浏览器，访问 [https://bitfsae.xin/_studio](https://bitfsae.xin/_studio)
-2. 使用你的 GitHub 账号登录（没有需要先创建github账号），联系网站管理员将你的 GitHub 账号添加为仓库协作者
+1. 打开浏览器，访问 [https://www.bitfsae.com/__nuxt_studio/](https://www.bitfsae.com/__nuxt_studio/)
+2. 使用具有相应仓库访问权限的 GitHub 账号登录。
 3. 首次登录需要授权 Nuxt Studio 访问仓库
 4. 点击左下角按钮进入编辑界面
 
@@ -41,8 +41,7 @@
 ### 2.3 预览与发布
 
 - Studio 编辑器右侧有实时预览面板
-- 保存后内容会自动触发 GitHub Actions 构建部署
-- 部署通常需要 **3-5 分钟**，之后即可在 [https://bitfsae.xin](https://bitfsae.xin) 看到更新
+- 本公开仓库不负责生产部署；线上内容以私有生产仓库为准。
 
 ---
 
@@ -71,7 +70,7 @@ title: 文章标题
 description: 文章简短描述（用于 SEO 和列表预览，建议不超过 100 字）
 category: news
 date: 2026.02.08
-image: https://img.bitfsae.xin/img/你的图片文件名.jpg
+image: https://img.bitfsae.com/img/你的图片文件名.jpg
 source: 来源名称（可选，如"BITFSAE公众号"）
 link: 外部链接（可选，如微信公众号原文链接）
 tags:
@@ -103,7 +102,7 @@ title: 赛事名称
 date: 2025.11.20
 location: 比赛地点
 description: 赛事简介
-image: https://img.bitfsae.xin/img/图片.jpg
+image: https://img.bitfsae.com/img/图片.jpg
 category: competition
 tags:
   - 竞赛
@@ -130,7 +129,7 @@ tags:
 title: E47 电动方程式赛车
 year: "2025"
 model: E47
-image: https://img.bitfsae.xin/img/图片.jpg
+image: https://img.bitfsae.com/img/图片.jpg
 category: 电动方程式
 description: 赛车简介
 specs:
@@ -162,7 +161,7 @@ features:
 ---
 title: 赞助商名称
 category: 赞助商类别（如"钻石赞助商"、"金牌赞助商"）
-logo: https://img.bitfsae.xin/img/Logo.jpg
+logo: https://img.bitfsae.com/img/Logo.jpg
 website: https://example.com
 description: 赞助商简介
 ---
@@ -187,16 +186,16 @@ description: 赞助商简介
 ### 4.1 图床链接格式
 
 ```
-https://img.bitfsae.xin/img/文件名.jpg
+https://img.bitfsae.com/img/文件名.jpg
 ```
 
 ### 4.2 上传工具
 
-使用 **PicGo** 工具上传图片到腾讯云 COS：
+使用团队批准的图床工具上传图片：
 
 1. 下载安装 PicGo：[https://molunerfinn.com/PicGo/](https://molunerfinn.com/PicGo/)
-2. 联系网站管理员获取腾讯云 COS 配置信息
-3. 在 PicGo 中配置腾讯云 COS 图床
+2. 向网站管理员申请图床访问权限。
+3. 图床凭据只能保存在本地安全配置中，不能提交到仓库。
 4. 拖拽或粘贴图片即可上传，自动复制图床链接到剪贴板
 5. 将链接粘贴到 Markdown 文件中使用
 
@@ -231,14 +230,14 @@ https://img.bitfsae.xin/img/文件名.jpg
 
 [链接文字](https://example.com)
 
-![图片描述](https://img.bitfsae.xin/img/图片.jpg)
+![图片描述](https://img.bitfsae.com/img/图片.jpg)
 ```
 
 ### 5.2 MDC 组件（增强排版）
 
 MDC（Markdown Components）是本网站支持的增强语法，可以在 Markdown 中使用丰富的 UI 组件。
 
-**访问 https://bitfsae.xin/news/mdc-test 查看示例。**
+可参考现有公开文章中的 MDC 用法，并在本地运行开发服务器确认实际渲染效果。
 
 #### 提示框
 
@@ -309,14 +308,14 @@ MDC（Markdown Components）是本网站支持的增强语法，可以在 Markdo
 **标准图片：**
 
 ```markdown
-![图片描述](https://img.bitfsae.xin/img/图片.jpg)
+![图片描述](https://img.bitfsae.com/img/图片.jpg)
 ```
 
 **卡片包裹图片（带标题和链接）：**
 
 ```markdown
 ::card{icon="i-lucide-camera" title="图片标题" to="/cars"}
-![图片描述](https://img.bitfsae.xin/img/图片.jpg)
+![图片描述](https://img.bitfsae.com/img/图片.jpg)
 ::
 ```
 
@@ -325,11 +324,11 @@ MDC（Markdown Components）是本网站支持的增强语法，可以在 Markdo
 ```markdown
 ::card-group{cols="2"}
   :::card
-  ![左侧图片](https://img.bitfsae.xin/img/图片1.jpg)
+  ![左侧图片](https://img.bitfsae.com/img/图片1.jpg)
   :::
 
   :::card
-  ![右侧图片](https://img.bitfsae.xin/img/图片2.jpg)
+  ![右侧图片](https://img.bitfsae.com/img/图片2.jpg)
   :::
 ::
 ```
@@ -339,15 +338,15 @@ MDC（Markdown Components）是本网站支持的增强语法，可以在 Markdo
 ```markdown
 ::card-group{cols="3"}
   :::card
-  ![角度1](https://img.bitfsae.xin/img/图片1.jpg)
+  ![角度1](https://img.bitfsae.com/img/图片1.jpg)
   :::
 
   :::card
-  ![角度2](https://img.bitfsae.xin/img/图片2.jpg)
+  ![角度2](https://img.bitfsae.com/img/图片2.jpg)
   :::
 
   :::card
-  ![角度3](https://img.bitfsae.xin/img/图片3.jpg)
+  ![角度3](https://img.bitfsae.com/img/图片3.jpg)
   :::
 ::
 ```
@@ -356,11 +355,11 @@ MDC（Markdown Components）是本网站支持的增强语法，可以在 Markdo
 
 ```markdown
 ::image-gallery{cols="3"}
-![图片1](https://img.bitfsae.xin/img/图片1.jpg)
+![图片1](https://img.bitfsae.com/img/图片1.jpg)
 
-![图片2](https://img.bitfsae.xin/img/图片2.jpg)
+![图片2](https://img.bitfsae.com/img/图片2.jpg)
 
-![图片3](https://img.bitfsae.xin/img/图片3.jpg)
+![图片3](https://img.bitfsae.com/img/图片3.jpg)
 ::
 ```
 
@@ -478,7 +477,7 @@ title: 文章标题
 description: 文章简短描述
 category: news
 date: 2026.02.08
-image: https://img.bitfsae.xin/img/封面图.jpg
+image: https://img.bitfsae.com/img/封面图.jpg
 ---
 
 开头引言段落，简要介绍文章主题。
@@ -491,7 +490,7 @@ image: https://img.bitfsae.xin/img/封面图.jpg
 
 正文内容...
 
-![配图描述](https://img.bitfsae.xin/img/配图.jpg)
+![配图描述](https://img.bitfsae.com/img/配图.jpg)
 
 ## 第二部分标题
 
@@ -518,7 +517,7 @@ image: https://img.bitfsae.xin/img/封面图.jpg
 
 ### Q2：图片不显示？
 
-- 确认使用的是图床链接（`https://img.bitfsae.xin/img/...`）
+- 确认使用的是图床链接（`https://img.bitfsae.com/img/...`）
 - 确认图片已成功上传到图床
 - 检查链接是否有拼写错误
 - 不要使用本地路径或仓库内的图片路径
@@ -569,7 +568,7 @@ hidden: true  # 隐藏文章
 
 ## 八、注意事项
 
-1. **图片必须使用图床**：所有图片通过 PicGo 上传到腾讯云 COS，使用 `https://img.bitfsae.xin/img/` 开头的链接
+1. **图片必须使用公开图床**：保持使用已配置的公开图片地址，并且不得提交图床凭据。
 2. **文件名用英文**：Markdown 文件名只用英文小写字母和 `-`，不要用中文
 3. **及时填写 description**：影响搜索引擎收录和列表页展示效果
 4. **封面图很重要**：`image` 字段的封面图会在新闻列表页显示，建议每篇文章都配一张

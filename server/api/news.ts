@@ -40,7 +40,7 @@ export default defineEventHandler(async (event): Promise<APIResponse<NewsItem[]>
       source: item.source,
       tags: item.tags,
       link: item.link,
-      _path: item.path
+      path: item.path
     }))
 
     return {

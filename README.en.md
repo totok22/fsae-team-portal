@@ -1,115 +1,129 @@
-# <img src="https://img.bitfsae.xin/img/20260212221151299.svg" height="22" style="vertical-align: middle;" /> BITFSAE Portal Website
+# BITFSAE Official Website
 
 <p align="center">
-  <a href="./README.md">简体中文</a> | <strong>English</strong>
+  <a href="https://www.bitfsae.com">Live website</a> ·
+  <a href="./README.md">简体中文</a>
 </p>
 
 <p align="center">
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" /></a>
-  <a href="https://nuxt.com/"><img src="https://img.shields.io/badge/Nuxt-4-00DC82?logo=nuxt.js" alt="Nuxt" /></a>
-  <a href="https://vuejs.org/"><img src="https://img.shields.io/badge/Vue-3-4FC08D?logo=vue.js" alt="Vue" /></a>
+  <a href="https://nuxt.com/"><img src="https://img.shields.io/badge/Nuxt-4-00DC82?logo=nuxt.js" alt="Nuxt 4" /></a>
+  <a href="https://vuejs.org/"><img src="https://img.shields.io/badge/Vue-3-4FC08D?logo=vue.js" alt="Vue 3" /></a>
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript" alt="TypeScript" /></a>
 </p>
 
-> Official portal website of the BIT Formula SAE Electric Team at Beijing Institute of Technology.
+> Public source repository for BITFSAE, the Formula SAE Electric Team at Beijing Institute of Technology.
 
-**Website**: [bitfsae.xin](https://bitfsae.xin)
+## Repository Relationship
+
+| Project | Address | Purpose |
+| --- | --- | --- |
+| Live website | [www.bitfsae.com](https://www.bitfsae.com) | Public website |
+| Public source repository | [BITFSAE-team-portal](https://github.com/totok22/BITFSAE-team-portal) | Source browsing and public collaboration |
+| Private production repository | [bitfsae-com](https://github.com/totok22/bitfsae-com) | Daily maintenance, production Nuxt Studio editing, and GitHub Actions deployment |
+
+The public and private repositories serve different purposes and are not guaranteed to be mirrored automatically. The private repository is the source of truth for production; production CI/CD, server configuration, and environment files are not included here.
 
 ## Overview
 
-This repository hosts the official BITFSAE portal website. It is used to present:
+This is a bilingual, content-driven website built with Nuxt 4 and Nuxt Content v3. It presents team news, event information, race cars, sponsors, and technical stories.
 
-- Team news and race reports
-- Event information and results
-- Technical data of race cars from different seasons
-- Sponsor information
+The project includes:
 
-The project supports bilingual content (Chinese and English), light/dark themes, and hybrid rendering with SSR + ISR.
+- Chinese and English pages
+- Markdown + MDC content
+- Nuxt Studio visual content editing
+- Hybrid SSR, prerendering, and SWR rendering
+- Page-level SEO, Open Graph, and structured data
+- Responsive layouts with local fonts and KaTeX assets
 
 ## Tech Stack
 
 | Category | Technology |
-|------|------|
-| **Framework** | Nuxt 4, Vue 3 + TypeScript |
-| **Content Management** | Nuxt Content v3, Nuxt Studio |
-| **UI** | Nuxt UI v4, Tailwind CSS v4 |
-| **Image Processing** | Nuxt Image + Sharp |
-| **i18n** | @nuxtjs/i18n |
-| **Math Rendering** | KaTeX (remark-math) |
+| --- | --- |
+| Framework | Nuxt 4, Vue 3, TypeScript |
+| Content | `@nuxt/content` v3, Nuxt Studio |
+| UI | `@nuxt/ui`, `@nuxt/icon`, Auto Animate |
+| Styling | Tailwind CSS, global CSS, CSS Variables |
+| i18n | `@nuxtjs/i18n` |
+| SEO | `@nuxtjs/seo` |
+| Images | `@nuxt/image`, Sharp |
+| Math | `remark-math`, `rehype-katex` |
 
 ## Quick Start
 
-### Requirements
+Requirements:
 
-- Node.js >= 22
-- npm >= 10
+- Node.js 22 or later
+- npm 10 or later
 
-### Install and Run
+Install dependencies and start the development server:
 
 ```bash
-# Install dependencies
-npm install
-
-# Start development server
+npm ci
 npm run dev
 ```
 
-Open http://localhost:3000 in your browser.
+Open <http://localhost:3000> in your browser.
 
-### Build for Production
+Other useful commands:
 
 ```bash
 npm run build
 npm run preview
+npm run generate
 ```
+
+## Nuxt Studio
+
+Nuxt Studio is enabled at build time when needed. It is not required for normal development.
+
+The public repository's Studio configuration points to its own `main` branch. Production content editing is managed in the private production repository. To build a local Studio-enabled version, provide your own GitHub OAuth application credentials:
+
+```bash
+NUXT_STUDIO=true \
+STUDIO_GITHUB_CLIENT_ID=... \
+STUDIO_GITHUB_CLIENT_SECRET=... \
+npm run build
+```
+
+Client secrets must be provided through a local environment or a secret manager and must never be committed to the repository.
 
 ## Project Structure
 
 ```text
-bitfsae-nuxt/
-├── app/                    # Nuxt application layer
-│   ├── components/         # Vue components
-│   ├── pages/              # Route pages
-│   ├── layouts/            # Layout templates
-│   └── assets/styles/      # Global styles
-├── content/                # Markdown content
-│   ├── news/               # News posts
-│   ├── events/             # Event pages
-│   └── cars/               # Car profiles
-├── i18n/locales/           # Translation files
-├── public/                 # Static assets
-└── server/                 # Server API routes
+app/                  # Pages, components, layouts, composables, styles, and utilities
+content/              # Markdown content for news, events, and cars
+i18n/                 # Chinese and English locale files
+public/               # Logos, fonts, KaTeX, and other static assets
+server/               # Nitro APIs and server-side content queries
+content.config.ts     # Nuxt Content collection schemas
+nuxt.config.ts        # Nuxt, i18n, SEO, Studio, and rendering configuration
+package.json          # Dependencies and development scripts
 ```
 
-## Content Management
+## Content
 
-Content files are stored in the `content/` directory in Markdown format with MDC syntax support.
+Content is maintained primarily in `content/`:
 
-### Content Collections
+| Collection | Path | Contents |
+| --- | --- | --- |
+| News | `content/news/` | Team news, race reports, and member stories |
+| Events | `content/events/` | Event introductions and information |
+| Cars | `content/cars/` | Historical race cars and specifications |
 
-| Collection | Path | Description |
-|------|------|------|
-| News | `content/news/` | Team news and stories |
-| Events | `content/events/` | Event information |
-| Cars | `content/cars/` | Historical race cars |
+Markdown supports MDC components and mathematical notation. When adding content, follow the frontmatter and rendering patterns used by the existing entries.
 
-## Internationalization
+## Public Repository Notes
 
-This project provides bilingual support:
-
-- `i18n/locales/zh.json` - Chinese translations
-- `i18n/locales/en.json` - English translations
+- Do not commit `.env` files, OAuth secrets, cloud credentials, SSH keys, or other sensitive values.
+- Production deployment workflows, PM2 configuration, server setup guides, and private monitoring infrastructure are not part of this public mirror.
+- Confirm public-display and redistribution rights before adding external images, downloads, or other assets.
 
 ## License
 
-This project is open-sourced under the [MIT License](LICENSE).
-
-## Acknowledgements
-
-Thanks to every BITFSAE member and sponsor who contributes to the team.
-
----
+The source code is released under the [MIT License](LICENSE). Website content, brand assets, sponsor logos, and third-party fonts may be subject to their own copyright or license terms.
 
 <p align="center">
-  <strong>BITFSAE - Beijing Institute of Technology Formula SAE Electric Team</strong>
+  <strong>BITFSAE · Beijing Institute of Technology Formula SAE Electric Team</strong>
 </p>

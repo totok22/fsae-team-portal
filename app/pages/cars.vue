@@ -1,17 +1,21 @@
 <template>
   <div class="cars-page">
-    <section id="cars" class="section-container">
-      <div class="section-header">
-        <h1>{{ $t('sectionCars') }}</h1>
-        <div class="section-line"></div>
-      </div>
+    <VisualPageHero
+      :image="IMAGE_URLS.HERO_0"
+      :title="$t('sectionCars')"
+      :alt="$t('sectionCars')"
+      :kicker="$t('sectionCarsKicker')"
+      image-position="center 58%"
+    />
 
-      <!-- 赛车列表 -->
-      <div class="cars-timeline">
+    <div class="content-overlay">
+      <section id="cars" class="section-container">
+        <div class="cars-timeline">
         <div
           v-for="(car, index) in carsData"
           :key="index"
-          class="car-timeline-item"
+          class="car-timeline-item animate-on-scroll"
+          :style="{ transitionDelay: `${Math.min(index, 4) * 80}ms` }"
         >
           <!-- 时间线节点 -->
           <div class="timeline-node">
@@ -20,7 +24,7 @@
           </div>
 
           <!-- 赛车卡片 -->
-          <div class="car-card" v-auto-animate>
+          <div class="car-card">
             <!-- 卡片头部 -->
             <div class="car-header">
               <div class="car-title-wrapper">
@@ -179,8 +183,9 @@
             </div>
           </div>
         </div>
-      </div>
-    </section>
+        </div>
+      </section>
+    </div>
   </div>
 </template>
 
@@ -196,11 +201,66 @@ interface Car {
   features?: string[]
 }
 
+const { t, locale } = useI18n()
+const route = useRoute()
+const runtimeConfig = useRuntimeConfig()
+const siteUrl = String(runtimeConfig.public.siteUrl || '').replace(/\/+$/, '')
+const pageUrl = computed(() => `${siteUrl}${route.path}`)
+const { initScrollAnimations } = useScrollAnimation()
+
 const { data } = await useAsyncData('cars', () =>
   queryCollection('cars')
     .order('year', 'DESC')
     .all()
 )
+
+const fallbackCars = computed<Car[]>(() => {
+  const isEnglish = locale.value === 'en'
+
+  return [{
+    year: '2025',
+    model: 'E47',
+    image: IMAGE_URLS.CAR_E47,
+    specs: {
+      frame: isEnglish ? 'Composite monocoque' : '复合材料单体壳',
+      bodyMaterial: isEnglish ? 'Carbon fiber composite' : '碳纤维复合材料',
+      suspensionFR: isEnglish ? 'Unequal-length double A-arm pushrod suspension' : '不等长双A臂推杆悬挂',
+      suspensionRR: isEnglish ? 'Unequal-length double A-arm pushrod suspension' : '不等长双A臂推杆悬挂',
+      dimensions: '2880×1450×1210',
+      wheelbase: '1605/1260/1240',
+      groundClearance: '35mm',
+      motor: 'AMK/DD5-14-10-POW-18600-B5 × 4',
+      batteryBrand: isEnglish ? 'Ecent' : '亿森特',
+      batteryType: isEnglish ? 'Lithium cobalt oxide' : '钴酸锂',
+      transmission: isEnglish ? 'Planetary gear drive' : '行星齿轮传动',
+      wheel: isEnglish ? 'Xiamen Siming 10-inch carbon fiber rims' : '厦门四明 10英寸碳纤维轮辋',
+      tire: 'Hoosier 43075 R25B 16.0×7.5-10',
+      weight: '210kg（45:55）',
+      maxPower: '114kW',
+      maxVoltage: '579.6V',
+      capacity: '9.27kWh'
+    },
+    features: isEnglish
+      ? [
+          'Pushrod suspension',
+          'Four-motor independent drive',
+          'Traction control algorithm',
+          'Yaw moment control',
+          'Composite monocoque chassis',
+          'In-house BMS',
+          'Metal 3D-printed chassis parts'
+        ]
+      : [
+          '推杆悬架',
+          '四电机独立驱动',
+          '驱动防滑算法',
+          '横摆力矩控制',
+          '复合材料单体壳车身',
+          '自制BMS',
+          '金属3D打印底盘部件'
+        ]
+  }]
+})
 
 const getSpecsScore = (specs: CarSpecs | undefined) => {
   if (!specs) return 0
@@ -208,7 +268,8 @@ const getSpecsScore = (specs: CarSpecs | undefined) => {
 }
 
 const carsData = computed(() => {
-  if (!data.value) return []
+  if (locale.value === 'en') return fallbackCars.value
+  if (!data.value || data.value.length === 0) return fallbackCars.value
 
   const normalized = data.value.map((item: any) => ({
     year: item.year,
@@ -236,20 +297,48 @@ const carsData = computed(() => {
     }
   }
 
-  return Array.from(deduped.values())
+  const result = Array.from(deduped.values())
+  return result.length > 0 ? result : fallbackCars.value
 })
 
-const { t } = useI18n()
-
-useHead({
-  title: () => t('carsSeoTitle')
+onMounted(() => {
+  initScrollAnimations()
 })
+
+useHead(() => ({
+  title: t('carsSeoTitle'),
+  script: [
+    {
+      type: 'application/ld+json',
+      textContent: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        '@id': `${pageUrl.value}#webpage`,
+        url: pageUrl.value,
+        name: t('carsSeoTitle'),
+        description: t('carsSeoDescription'),
+        itemListElement: carsData.value.map((car: Car, index: number) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          item: {
+            '@type': 'Product',
+            name: `${car.year} ${car.model}`,
+            description: car.features?.join(', ') || '',
+            image: car.image
+          }
+        }))
+      })
+    }
+  ]
+}))
 
 useSeoMeta({
+  title: () => t('carsSeoTitle'),
   description: () => t('carsSeoDescription'),
   ogTitle: () => t('carsSeoTitle'),
   ogDescription: () => t('carsSeoDescription'),
   ogImage: IMAGE_URLS.CAR_E47,
+  ogUrl: () => pageUrl.value,
   twitterTitle: () => t('carsSeoTitle'),
   twitterDescription: () => t('carsSeoDescription'),
   twitterImage: IMAGE_URLS.CAR_E47
@@ -257,37 +346,28 @@ useSeoMeta({
 </script>
 
 <style scoped>
-.cars-page { 
-  padding-top: 80px; 
-  background: linear-gradient(180deg, var(--bg-color) 0%, rgba(0,122,255,0.02) 100%);
+.cars-page {
+  padding-top: 0;
+  background:
+    linear-gradient(180deg, rgba(var(--primary-rgb), 0.045) 0%, transparent 34%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.035) 1px, transparent 1px),
+    var(--bg-color);
+  background-size: auto, 96px 96px, auto;
   min-height: 100vh;
 }
 
-.section-container { 
-  padding: 60px 20px; 
-  max-width: 1400px; 
-  margin: 0 auto; 
+.content-overlay {
+  position: relative;
+  z-index: 1;
+  background: var(--bg-color);
+  padding-top: 40px;
+  transform: translateZ(0);
 }
 
-.section-header { 
-  text-align: center; 
-  margin-bottom: 60px; 
-}
-
-.section-header h1 { 
-  font-size: 40px; 
-  font-weight: 700; 
-  color: var(--text-color); 
-  margin-bottom: 16px;
-  letter-spacing: 0;
-}
-
-.section-line { 
-  width: 100px; 
-  height: 4px; 
-  background: linear-gradient(90deg, var(--primary-color), #60a5fa);
-  margin: 0 auto; 
-  border-radius: 2px; 
+.section-container {
+  padding: 40px 20px 80px;
+  max-width: 1320px;
+  margin: 0 auto;
 }
 
 /* 时间线布局 */
@@ -303,7 +383,7 @@ useSeoMeta({
   top: 0;
   bottom: 0;
   width: 2px;
-  background: linear-gradient(180deg, var(--primary-color), transparent);
+  background: linear-gradient(180deg, rgba(var(--primary-rgb), 0.8), rgba(var(--primary-rgb), 0.08), transparent);
 }
 
 .car-timeline-item {
@@ -322,47 +402,62 @@ useSeoMeta({
 }
 
 .timeline-year {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--primary-color);
   font-family: 'Outfit', monospace;
   writing-mode: vertical-rl;
   text-orientation: mixed;
   letter-spacing: 2px;
+  opacity: 0.85;
 }
 
 .timeline-dot {
-  width: 16px;
-  height: 16px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   background: var(--primary-color);
   border: 3px solid var(--bg-color);
-  box-shadow: 0 0 0 2px var(--primary-color);
+  box-shadow: 0 0 0 2px rgba(var(--primary-rgb), 0.24);
 }
 
 /* 赛车卡片 */
-.car-card { 
-  background: var(--card-bg); 
-  border-radius: 24px; 
-  border: 1px solid var(--glass-border); 
-  overflow: hidden; 
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+.car-card {
+  background: var(--header-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  overflow: hidden;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.055);
+  transition: transform 0.24s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.24s ease, border-color 0.24s ease;
 }
 
-.car-card:hover { 
-  box-shadow: 0 12px 48px rgba(0, 122, 255, 0.12); 
-  border-color: rgba(0, 122, 255, 0.2);
-  transform: translateY(-4px);
+.car-card:hover {
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.08);
+  border-color: rgba(var(--primary-rgb), 0.26);
+  transform: translateY(-3px);
 }
 
 /* 卡片头部 */
-.car-header { 
-  background: linear-gradient(135deg, var(--primary-color) 0%, #1e40af 100%);
-  padding: 24px 32px;
+.car-header {
+  position: relative;
+  background: var(--card-bg);
+  padding: 24px 32px 22px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.car-header::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--primary-color), rgba(var(--primary-rgb), 0.2));
 }
 
 .car-title-wrapper {
@@ -371,37 +466,20 @@ useSeoMeta({
   gap: 16px;
 }
 
-.car-year {
-  font-size: 14px;
-  font-weight: 600;
-  color: rgba(255,255,255,0.8);
-  font-family: 'Outfit', monospace;
-}
-
-.car-title { 
-  font-size: 32px; 
-  font-weight: 800; 
-  color: white; 
+.car-title {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--text-color);
   margin: 0;
   font-family: 'Outfit', sans-serif;
-  letter-spacing: 2px;
-  text-shadow: 0 2px 4px rgba(0,0,0,0.2);
-}
-
-.car-badge {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: white;
-  font-size: 13px;
-  font-weight: 600;
+  letter-spacing: 1.5px;
 }
 
 /* 卡片主体 */
 .car-body {
   display: grid;
   grid-template-columns: 1fr 1.2fr;
-  gap: 40px;
+  gap: 32px;
   padding: 32px;
 }
 
@@ -413,14 +491,16 @@ useSeoMeta({
 }
 
 .car-image-wrapper {
-  background: linear-gradient(135deg, rgba(0,122,255,0.03) 0%, rgba(0,122,255,0.08) 100%);
-  border-radius: 16px;
+  background:
+    radial-gradient(circle at 50% 62%, rgba(var(--primary-rgb), 0.12), transparent 52%),
+    var(--card-bg);
+  border-radius: 10px;
   padding: 24px;
   min-height: 280px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(0,122,255,0.1);
+  border: 1px solid var(--glass-border);
 }
 
 .car-image {
@@ -428,11 +508,11 @@ useSeoMeta({
   max-height: 240px;
   object-fit: contain;
   filter: drop-shadow(0 8px 24px rgba(0,0,0,0.15));
-  transition: transform 0.4s ease;
+  transition: transform 0.24s ease;
 }
 
 .car-card:hover .car-image {
-  transform: scale(1.03);
+  transform: scale(1.02);
 }
 
 .car-image-placeholder {
@@ -451,20 +531,22 @@ useSeoMeta({
 
 /* 核心参数 */
 .core-specs {
-  background: linear-gradient(135deg, rgba(0,122,255,0.05) 0%, rgba(0,122,255,0.02) 100%);
-  border-radius: 16px;
+  background: rgba(var(--primary-rgb), 0.045);
+  border-radius: 10px;
   padding: 20px;
-  border: 1px solid rgba(0,122,255,0.1);
+  border: 1px solid var(--glass-border);
 }
 
-.specs-title {
+.specs-title,
+.features-title,
+.details-title {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--primary-color);
-  margin-bottom: 16px;
+  margin-bottom: 14px;
   text-transform: uppercase;
   letter-spacing: 1px;
 }
@@ -481,32 +563,25 @@ useSeoMeta({
   gap: 12px;
   padding: 14px;
   background: var(--card-bg);
-  border-radius: 12px;
+  border-radius: 8px;
   border: 1px solid var(--glass-border);
-  transition: all 0.3s ease;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .spec-card:hover {
   border-color: var(--primary-color);
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0,122,255,0.1);
+  box-shadow: 0 4px 12px rgba(var(--primary-rgb), 0.1);
 }
 
 .spec-icon {
   width: 36px;
   height: 36px;
-  border-radius: 10px;
-  background: rgba(0,122,255,0.1);
+  border-radius: 8px;
+  background: rgba(var(--primary-rgb), 0.1);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--primary-color);
-}
-
-.spec-icon.power,
-.spec-icon.voltage,
-.spec-icon.capacity {
-  background: rgba(0,122,255,0.1);
   color: var(--primary-color);
 }
 
@@ -530,22 +605,15 @@ useSeoMeta({
 
 /* 特点标签 - 移到左侧，与核心参数保持一致 */
 .features-card {
-  background: linear-gradient(135deg, rgba(0,122,255,0.05) 0%, rgba(0,122,255,0.02) 100%);
-  border-radius: 16px;
+  background: rgba(var(--primary-rgb), 0.045);
+  border-radius: 10px;
   padding: 16px 20px;
-  border: 1px solid rgba(0,122,255,0.1);
+  border: 1px solid var(--glass-border);
 }
 
 .features-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--primary-color);
+  font-size: 12px;
   margin-bottom: 12px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
 }
 
 .features-list {
@@ -558,20 +626,20 @@ useSeoMeta({
   display: inline-flex;
   align-items: center;
   padding: 6px 12px;
-  background: rgba(0,122,255,0.1);
+  background: rgba(var(--primary-rgb), 0.1);
   color: var(--primary-color);
-  border-radius: 12px;
+  border-radius: 8px;
   font-size: 12px;
   font-weight: 600;
-  transition: all 0.3s ease;
-  border: 1px solid rgba(0,122,255,0.2);
+  letter-spacing: 0.3px;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  border: 1px solid rgba(var(--primary-rgb), 0.2);
 }
 
 .feature-tag:hover {
   background: var(--primary-color);
-  color: white;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0,122,255,0.2);
+  color: #fff;
+  border-color: var(--primary-color);
 }
 
 /* 右侧：详细参数 */
@@ -582,22 +650,14 @@ useSeoMeta({
 
 .details-card {
   background: var(--card-bg);
-  border-radius: 16px;
+  border-radius: 10px;
   padding: 24px;
   border: 1px solid var(--glass-border);
   flex: 1;
 }
 
 .details-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--primary-color);
   margin-bottom: 20px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
 }
 
 .details-content {
@@ -617,8 +677,8 @@ useSeoMeta({
   font-weight: 700;
   color: var(--primary-color);
   padding: 8px 12px;
-  background: rgba(0,122,255,0.08);
-  border-radius: 8px;
+  background: rgba(var(--primary-rgb), 0.08);
+  border-radius: 6px;
   text-transform: uppercase;
   letter-spacing: 1px;
 }
@@ -629,11 +689,11 @@ useSeoMeta({
   align-items: center;
   padding: 10px 12px;
   border-bottom: 1px solid var(--glass-border);
-  transition: background 0.2s ease;
+  transition: background 0.16s ease;
 }
 
 .detail-row:hover {
-  background: rgba(0,122,255,0.03);
+  background: rgba(var(--primary-rgb), 0.03);
   border-radius: 6px;
 }
 
@@ -657,27 +717,23 @@ useSeoMeta({
 
 /* 响应式 */
 @media (max-width: 1200px) {
-  .car-body { 
+  .car-body {
     grid-template-columns: 1fr;
     gap: 32px;
   }
 }
 
 @media (max-width: 768px) {
-  .cars-page { padding-top: 70px; }
   .section-container { padding: 40px 16px; }
-  .section-header { margin-bottom: 40px; }
-  .section-header h1 { font-size: 28px; }
-  .section-line { width: 80px; height: 3px; }
-  
+
   .cars-timeline {
     padding-left: 0;
   }
-  
+
   .cars-timeline::before {
     display: none;
   }
-  
+
   .timeline-node {
     position: relative;
     left: 0;
@@ -685,61 +741,61 @@ useSeoMeta({
     padding: 0 20px;
     margin-bottom: 16px;
   }
-  
+
   .timeline-year {
     writing-mode: horizontal-tb;
     font-size: 18px;
   }
-  
+
   .car-timeline-item {
     margin-bottom: 40px;
   }
-  
+
   .car-header {
     padding: 20px 24px;
     flex-direction: column;
     gap: 12px;
     text-align: center;
   }
-  
+
   .car-title-wrapper {
     flex-direction: column;
     align-items: center;
     gap: 8px;
   }
-  
+
   .car-title {
     font-size: 24px;
   }
-  
+
   .car-body {
     padding: 24px;
     gap: 24px;
   }
-  
+
   .car-image-wrapper {
     min-height: 220px;
     padding: 16px;
   }
-  
+
   .specs-grid {
     grid-template-columns: 1fr;
   }
-  
+
   .spec-card {
     padding: 12px;
   }
-  
+
   .details-card {
     padding: 20px;
   }
-  
+
   .detail-row {
     flex-direction: column;
     align-items: flex-start;
     gap: 4px;
   }
-  
+
   .detail-value {
     text-align: left;
     max-width: 100%;
@@ -747,7 +803,6 @@ useSeoMeta({
 }
 
 @media (max-width: 480px) {
-  .section-header h1 { font-size: 24px; }
   .car-title { font-size: 20px; }
   .car-header { padding: 16px 20px; }
   .car-body { padding: 16px; }

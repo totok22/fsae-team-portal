@@ -48,7 +48,7 @@ const { t } = useI18n()
 .manual-download-link:hover {
   border-color: var(--primary-color);
   color: var(--primary-color);
-  background: rgba(0, 122, 255, 0.05);
+  background: rgba(var(--primary-rgb), 0.05);
   transform: translateY(-1px);
 }
 

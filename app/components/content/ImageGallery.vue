@@ -31,9 +31,9 @@ const gridStyle = computed(() => {
 
 .image-gallery :deep(img) {
   width: 100%;
-  height: 200px;
+  aspect-ratio: 16 / 10;
   object-fit: cover;
-  border-radius: 12px;
+  border-radius: 8px;
   transition: all 0.3s ease;
   cursor: pointer;
 }
@@ -54,19 +54,15 @@ const gridStyle = computed(() => {
   .image-gallery {
     grid-template-columns: repeat(min(var(--gallery-cols, 3), 2), minmax(0, 1fr));
   }
-  
-  .image-gallery :deep(img) {
-    height: 180px;
-  }
 }
 
 @media (max-width: 640px) {
   .image-gallery {
     grid-template-columns: 1fr;
   }
-  
+
   .image-gallery :deep(img) {
-    height: 220px;
+    aspect-ratio: 16 / 9;
   }
 }
 </style>

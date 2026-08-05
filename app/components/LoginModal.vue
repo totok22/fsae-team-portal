@@ -1,24 +1,33 @@
 <template>
   <div class="modal-overlay" :class="{ active: isLoginModalOpen }" @click.self="closeModal">
-    <div class="modal-content" @click.stop>
-      <div class="modal-title">{{ $t('modalTitle') }}</div>
-      <div class="info-table">
-        <div class="info-row">
-          <span class="info-label">{{ $t('labelUser') }}</span>
-          <span class="info-value">public-viewer</span>
+    <div class="modal-card" @click.stop>
+      <button class="modal-close" :aria-label="$t('btnCancel')" @click="closeModal">
+        <Icon name="ri:close-line" style="width: 20px; height: 20px;" />
+      </button>
+
+      <div class="modal-head">
+        <span class="modal-mark">
+          <Icon name="ri:radar-fill" style="width: 16px; height: 16px;" />
+        </span>
+        <h3 class="modal-title">{{ $t('telemetrySystem') }}</h3>
+      </div>
+
+      <p class="modal-hint">{{ isEn ? 'Public read-only credentials' : '公共只读凭据' }}</p>
+
+      <div class="cred-table">
+        <div class="cred-row">
+          <span class="cred-label">{{ $t('labelUser') }}</span>
+          <span class="cred-value">public-viewer</span>
         </div>
-        <div class="info-row">
-          <span class="info-label">{{ $t('labelPass') }}</span>
-          <span class="info-value">VIEWER</span>
+        <div class="cred-row">
+          <span class="cred-label">{{ $t('labelPass') }}</span>
+          <span class="cred-value">VIEWER</span>
         </div>
       </div>
+
       <div class="modal-actions">
-        <button class="modal-btn primary" @click="proceedToGrafana">
-          {{ $t('btnConfirm') }}
-        </button>
-        <button class="modal-btn secondary" @click="closeModal">
-          {{ $t('btnCancel') }}
-        </button>
+        <button class="modal-btn primary" @click="proceedToGrafana">{{ $t('btnGrafana') }}</button>
+        <button class="modal-btn ghost" @click="closeModal">{{ $t('btnCancel') }}</button>
       </div>
     </div>
   </div>
@@ -28,6 +37,8 @@
 import { EXTERNAL_LINKS } from '~/utils/site'
 
 const { isLoginModalOpen, closeLoginModal } = useLoginModal()
+const { locale } = useI18n()
+const isEn = computed(() => locale.value === 'en')
 
 const closeModal = () => {
   closeLoginModal()
@@ -40,26 +51,171 @@ const proceedToGrafana = () => {
 </script>
 
 <style scoped>
-/* Copied styles from LoginModal.vue */
-.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); display: none; align-items: center; justify-content: center; z-index: 9999; }
-.modal-overlay.active { display: flex; }
-.modal-content { background: #1a1a1a; border-radius: 12px; padding: 30px 40px; max-width: 400px; width: 90%; text-align: center; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); border: 1px solid #333; }
-[data-theme="light"] .modal-content { background: #ffffff; border: 1px solid #e0e0e0; }
-.modal-title { font-size: 24px; font-weight: 700; color: #ffffff; margin-bottom: 25px; }
-[data-theme="light"] .modal-title { color: #1d1d1f; }
-.info-table { background: #252525; border-radius: 8px; padding: 20px; margin-bottom: 25px; }
-[data-theme="light"] .info-table { background: #f5f5f5; }
-.info-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; }
-.info-row:last-child { border-bottom: none; }
-.info-label { font-weight: 600; color: #ffffff; font-size: 16px; }
-[data-theme="light"] .info-label { color: #1d1d1f; }
-.info-value { font-family: 'Courier New', monospace; background: rgba(0, 122, 255, 0.2); padding: 8px 16px; border-radius: 4px; color: #007aff; font-weight: 700; font-size: 16px; }
-.modal-actions { display: flex; gap: 15px; justify-content: flex-end; margin-top: 30px; }
-.modal-btn { padding: 12px 24px; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; color: white; flex: 1; }
-.modal-btn.primary { background: var(--primary-color); }
-.modal-btn.primary:hover { box-shadow: 0 0 20px var(--primary-glow); transform: translateY(-2px); }
-.modal-btn.secondary { background: transparent; border: 1px solid #555; color: #a0a0a0; }
-[data-theme="light"] .modal-btn.secondary { border-color: #ccc; color: #86868b; }
-.modal-btn.secondary:hover { background: #333; color: #ffffff; }
-[data-theme="light"] .modal-btn.secondary:hover { background: #e5e5e5; color: #1d1d1f; }
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.modal-overlay.active {
+  display: flex;
+  opacity: 1;
+}
+
+.modal-card {
+  position: relative;
+  background: var(--modal-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  padding: 26px 22px 18px;
+  width: 90%;
+  max-width: 380px;
+  box-shadow: 0 25px 60px -20px rgba(0, 0, 0, 0.55);
+  transform: scale(0.94) translateY(8px);
+  transition: transform 0.32s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+
+.modal-overlay.active .modal-card {
+  transform: scale(1) translateY(0);
+}
+
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.modal-close:hover {
+  background: var(--card-bg);
+  color: var(--text-color);
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 4px 6px;
+}
+
+.modal-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--card-bg);
+  border: 1px solid var(--glass-border);
+  color: var(--primary-color);
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.modal-hint {
+  margin: 0 4px 14px;
+  font-size: 12px;
+  color: var(--text-dim);
+  opacity: 0.75;
+  letter-spacing: 0.2px;
+}
+
+.cred-table {
+  background: var(--card-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 6px 14px;
+  margin-bottom: 18px;
+}
+
+.cred-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.cred-row:last-child {
+  border-bottom: none;
+}
+
+.cred-label {
+  font-size: 13px;
+  color: var(--text-dim);
+  letter-spacing: 0.5px;
+}
+
+.cred-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--primary-color);
+  letter-spacing: 0.5px;
+  background: rgba(var(--primary-rgb), 0.12);
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.modal-btn {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.modal-btn.primary {
+  background: var(--primary-color);
+  color: #ffffff;
+}
+
+.modal-btn.primary:hover {
+  box-shadow: 0 0 18px var(--primary-glow);
+  transform: translateY(-1px);
+}
+
+.modal-btn.ghost {
+  background: transparent;
+  border: 1px solid var(--glass-border);
+  color: var(--text-dim);
+}
+
+.modal-btn.ghost:hover {
+  background: var(--card-bg);
+  color: var(--text-color);
+}
 </style>

@@ -7,6 +7,8 @@
     </main>
     <AppFooter />
     <LoginModal />
+    <ReposModal />
+    <TidocDownloadModal />
     <ScrollToTopButton />
   </div>
 </template>
@@ -14,6 +16,9 @@
 <script setup lang="ts">
 const route = useRoute()
 const { isMobileMenuOpen, closeMobileMenu } = useMobileMenu()
+const { isReposModalOpen } = useReposModal()
+const { isLoginModalOpen } = useLoginModal()
+const { isTidocDownloadModalOpen } = useTidocDownloadModal()
 
 // Use composables to manage animations and modal behavior
 const { initScrollAnimations } = useScrollAnimation()
@@ -29,6 +34,16 @@ onMounted(() => {
 watch(isMobileMenuOpen, (open: boolean) => {
   if (typeof document !== 'undefined') {
     document.body.style.overflow = open ? 'hidden' : ''
+  }
+})
+
+watch([isReposModalOpen, isLoginModalOpen, isTidocDownloadModalOpen], () => {
+  if (typeof document !== 'undefined') {
+    document.body.style.overflow = (
+      isReposModalOpen.value
+      || isLoginModalOpen.value
+      || isTidocDownloadModalOpen.value
+    ) ? 'hidden' : ''
   }
 })
 

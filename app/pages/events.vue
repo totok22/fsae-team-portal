@@ -1,25 +1,29 @@
 <template>
   <div class="events-page">
-    <section id="events" class="section-container">
-      <div class="section-header">
-        <h1>{{ $t('sectionEvents') }}</h1>
-        <div class="section-line"></div>
-      </div>
+    <VisualPageHero
+      :image="IMAGE_URLS.HERO_0"
+      :title="$t('sectionEvents')"
+      :alt="$t('sectionEvents')"
+      kicker="Formula Student China"
+      image-position="center 58%"
+    />
 
-      <div class="events-content">
-        <!-- 总体介绍 -->
-        <div class="events-intro">
-          <p>{{ $t('eventIntro1') }}</p>
-          <p>{{ $t('eventIntro2') }}</p>
+    <div class="content-overlay">
+      <section id="events" class="section-container">
+        <div class="events-content">
+        <div class="events-overview">
+          <div class="events-intro animate-on-scroll">
+            <p>{{ $t('eventIntro1') }}</p>
+            <p>{{ $t('eventIntro2') }}</p>
+          </div>
+
+          <div class="events-nature animate-on-scroll">
+            <span class="panel-label">FSAE</span>
+            <p>{{ $t('eventNatureDesc') }}</p>
+          </div>
         </div>
 
-        <!-- 赛事性质 -->
-        <div class="events-nature">
-          <p>{{ $t('eventNatureDesc') }}</p>
-        </div>
-
-        <!-- 细分赛项 -->
-        <div class="events-categories">
+        <div class="events-categories animate-on-scroll">
           <h3>{{ $t('eventsCategories') }}</h3>
           <div class="events-minimal">
             <div class="event-row">
@@ -53,13 +57,13 @@
           </div>
         </div>
 
-        <!-- 宗旨与展望 -->
-        <div class="events-vision">
+        <div class="events-vision animate-on-scroll">
           <p>{{ $t('eventVision1') }}</p>
           <p>{{ $t('eventVision2') }}</p>
         </div>
-      </div>
-    </section>
+        </div>
+      </section>
+    </div>
   </div>
 </template>
 
@@ -67,16 +71,40 @@
 import { IMAGE_URLS } from '~/utils/data'
 
 const { t } = useI18n()
+const route = useRoute()
+const runtimeConfig = useRuntimeConfig()
+const siteUrl = String(runtimeConfig.public.siteUrl || '').replace(/\/+$/, '')
+const pageUrl = computed(() => `${siteUrl}${route.path}`)
+const { initScrollAnimations } = useScrollAnimation()
+
+onMounted(() => {
+  initScrollAnimations()
+})
 
 useHead({
-  title: () => t('eventsSeoTitle')
+  title: () => t('eventsSeoTitle'),
+  script: [
+    {
+      type: 'application/ld+json',
+      textContent: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        '@id': `${pageUrl.value}#webpage`,
+        url: pageUrl.value,
+        name: t('eventsSeoTitle'),
+        description: t('eventsSeoDescription')
+      })
+    }
+  ]
 })
 
 useSeoMeta({
+  title: () => t('eventsSeoTitle'),
   description: () => t('eventsSeoDescription'),
   ogTitle: () => t('eventsSeoTitle'),
   ogDescription: () => t('eventsSeoDescription'),
   ogImage: IMAGE_URLS.HERO_1,
+  ogUrl: () => pageUrl.value,
   twitterTitle: () => t('eventsSeoTitle'),
   twitterDescription: () => t('eventsSeoDescription'),
   twitterImage: IMAGE_URLS.HERO_1
@@ -84,82 +112,183 @@ useSeoMeta({
 </script>
 
 <style scoped>
-.events-page { padding-top: 80px; }
-.section-container { padding: 60px 20px; max-width: 900px; margin: 0 auto; }
-.section-header { text-align: center; margin-bottom: 50px; }
-.section-header h1 { font-size: 40px; font-weight: 700; color: var(--text-color); margin-bottom: 20px; }
-.section-line { width: 80px; height: 4px; background: var(--primary-color); margin: 0 auto; border-radius: 2px; }
-.events-content { line-height: 1.8; color: var(--text-color); }
-.events-intro { margin-bottom: 50px; }
-.events-intro p { text-indent: 2em; margin-bottom: 20px; }
-.events-nature { background: var(--card-bg); padding: 40px; border-radius: 16px; border: 1px solid var(--glass-border); margin-bottom: 50px; }
-.events-nature p { margin-bottom: 0; }
+.events-page {
+  padding-top: 0;
+  min-height: 100vh;
+  background: var(--bg-color);
+}
 
-.events-list { margin-bottom: 50px; }
-.events-list h3 { font-family: 'Outfit'; font-size: 24px; margin-bottom: 30px; color: var(--primary-color); }
-.loading, .error, .empty { text-align: center; padding: 40px; color: var(--text-dim); font-size: 16px; }
-.events-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 30px; }
-.event-card { background: var(--card-bg); border-radius: 16px; overflow: hidden; border: 1px solid var(--glass-border); transition: transform 0.3s, box-shadow 0.3s; }
-.event-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1); }
-.event-link { display: block; text-decoration: none; color: inherit; }
-.event-image { width: 100%; height: 200px; overflow: hidden; }
-.event-image img { width: 100%; height: 100%; object-fit: cover; }
-.event-info { padding: 24px; }
-.event-date { font-size: 14px; color: var(--primary-color); font-weight: 600; margin-bottom: 8px; }
-.event-title { font-size: 18px; font-weight: 700; margin-bottom: 12px; color: var(--text-color); }
-.event-location { font-size: 14px; color: var(--text-dim); margin-bottom: 12px; }
-.event-description { font-size: 14px; color: var(--text-dim); line-height: 1.6; margin-bottom: 16px; }
-.event-tags { display: flex; flex-wrap: wrap; gap: 8px; }
-.tag { font-size: 12px; padding: 4px 12px; background: var(--primary-color); color: white; border-radius: 12px; }
+.content-overlay {
+  position: relative;
+  z-index: 1;
+  background: var(--bg-color);
+  padding-top: 40px;
+  transform: translateZ(0);
+}
 
-.events-categories { margin-bottom: 50px; }
-.events-categories h3 { font-family: 'Outfit'; font-size: 24px; margin-bottom: 30px; color: var(--primary-color); }
-.events-minimal { display: flex; flex-direction: column; gap: 30px; }
-.event-row { display: flex; gap: 30px; align-items: flex-start; }
-.event-year { min-width: 80px; font-size: 28px; font-weight: 900; color: var(--primary-color); font-family: 'Outfit'; }
-.event-detail { flex: 1; }
-.event-detail h4 { font-size: 18px; margin-bottom: 8px; color: var(--text-color); }
-.event-detail .desc { color: var(--text-dim); line-height: 1.6; }
-.events-vision { padding-top: 30px; border-top: 1px solid var(--glass-border); }
-.events-vision p { text-indent: 2em; margin-bottom: 20px; }
+.section-container {
+  padding: 40px 20px 76px;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.events-content {
+  color: var(--text-color);
+}
+
+/* ── Overview ── */
+.events-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.8fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: start;
+  margin-bottom: 72px;
+}
+
+.events-intro p {
+  margin: 0 0 18px;
+  font-size: 16px;
+  line-height: 1.85;
+  color: var(--text-color);
+}
+
+.events-intro p:last-child {
+  margin-bottom: 0;
+}
+
+/* ── Side accent panel ── */
+.events-nature {
+  position: relative;
+  padding: 28px 0 0 28px;
+  border-left: 3px solid var(--primary-color);
+}
+
+.panel-label {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--primary-color);
+  font-family: 'Outfit', 'Inter', sans-serif;
+  font-size: 36px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.events-nature p {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+/* ── Categories ── */
+.events-categories {
+  margin-bottom: 64px;
+}
+
+.events-categories h3 {
+  font-family: 'Outfit', 'Inter', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0 0 28px;
+  color: var(--text-color);
+}
+
+.events-minimal {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.event-row {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+  padding: 22px 24px;
+  border-radius: 12px;
+  transition: background 0.2s ease;
+}
+
+.event-row:hover {
+  background: rgba(var(--primary-rgb), 0.04);
+}
+
+.event-year {
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--primary-color);
+  font-family: 'Outfit', 'Inter', sans-serif;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.event-detail h4 {
+  font-size: 18px;
+  margin: 0 0 6px;
+  color: var(--text-color);
+  font-weight: 600;
+}
+
+.event-detail .desc {
+  margin: 0;
+  color: var(--text-dim);
+  line-height: 1.7;
+  font-size: 15px;
+}
+
+/* ── Vision ── */
+.events-vision {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 36px;
+  padding-top: 8px;
+}
+
+.events-vision p {
+  margin: 0 0 18px;
+  font-size: 16px;
+  line-height: 1.85;
+  color: var(--text-color);
+}
+
+.events-vision p:last-child {
+  margin-bottom: 0;
+}
+
 @media (max-width: 768px) {
-  .events-page { padding-top: 70px; }
-  .section-container { padding: 40px 15px; }
-  .section-header { margin-bottom: 40px; }
-  .section-header h1 { font-size: 28px; margin-bottom: 15px; }
-  .section-line { width: 60px; height: 3px; }
-  .events-content p { font-size: 15px; line-height: 1.8; }
-  .events-intro { margin-bottom: 40px; }
-  .events-intro p, .events-vision p { font-size: 15px; text-indent: 1.5em; }
-  .events-nature { padding: 25px 20px; border-radius: 12px; margin-bottom: 40px; }
-  .events-nature p { font-size: 14px; }
-  .events-list { margin-bottom: 40px; }
-  .events-list h3 { font-size: 20px; margin-bottom: 25px; }
-  .events-grid { grid-template-columns: 1fr; gap: 20px; }
-  .event-image { height: 180px; }
-  .event-info { padding: 20px; }
-  .event-title { font-size: 16px; }
-  .events-categories { margin-bottom: 40px; }
-  .events-categories h3 { font-size: 20px; margin-bottom: 25px; }
-  .events-minimal { gap: 25px; }
-  .event-row { flex-direction: column; gap: 12px; padding-bottom: 25px; }
-  .event-year { min-width: auto; font-size: 24px; }
+  .section-container { padding: 48px 18px 56px; }
+  .events-overview,
+  .events-vision {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .events-overview { margin-bottom: 52px; }
+  .events-intro p,
+  .events-vision p { font-size: 15px; line-height: 1.8; }
+  .events-nature { padding: 22px 0 0 20px; border-left-width: 2px; }
+  .panel-label { font-size: 28px; }
+  .events-categories { margin-bottom: 48px; }
+  .events-categories h3 { font-size: 18px; margin-bottom: 22px; }
+  .events-minimal { gap: 4px; }
+  .event-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 18px 20px;
+  }
+  .event-row:hover { background: rgba(var(--primary-rgb), 0.04); }
+  .event-year { font-size: 24px; }
   .event-detail h4 { font-size: 16px; }
   .event-detail .desc { font-size: 14px; }
-  .events-vision { padding-top: 25px; }
 }
+
 @media (max-width: 480px) {
-  .section-container { padding: 30px 12px; }
-  .section-header h1 { font-size: 24px; }
-  .events-content p { font-size: 14px; }
-  .events-intro p, .events-vision p { font-size: 14px; text-indent: 1.2em; }
-  .events-nature { padding: 20px 15px; }
-  .events-list h3 { font-size: 18px; }
-  .event-image { height: 160px; }
-  .event-info { padding: 16px; }
-  .event-title { font-size: 15px; }
-  .event-date, .event-location, .event-description { font-size: 13px; }
-  .events-categories h3 { font-size: 18px; }
+  .section-container { padding: 38px 14px 46px; }
+  .events-intro p,
+  .events-vision p { font-size: 14px; }
+  .events-categories h3 { font-size: 17px; }
+  .event-row { padding: 16px; }
   .event-year { font-size: 22px; }
   .event-detail h4 { font-size: 15px; }
   .event-detail .desc { font-size: 13px; }

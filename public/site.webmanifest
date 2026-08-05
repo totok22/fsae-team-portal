@@ -1,0 +1,23 @@
+{
+  "name": "BITFSAE-北京理工大学纯电动方程式赛车",
+  "short_name": "BITFSAE",
+  "description": "北京理工大学纯电动方程式赛车队",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1D68F0",
+  "icons": [
+    {
+      "src": "/assets/images/silver-shark-icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/images/silver-shark-seo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -29,11 +29,6 @@
             {{ $t('navCars') }}
           </NuxtLink>
         </li>
-        <li>
-          <NuxtLink :to="localePath('/sponsors')" @click="closeMenu">
-            {{ $t('navSponsors') }}
-          </NuxtLink>
-        </li>
       </ul>
     </nav>
   </div>

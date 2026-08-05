@@ -1,16 +1,17 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import { defineNuxtConfig } from 'nuxt/config'
-import { SITE_ASSETS } from './app/utils/site'
+import { SITE_ASSETS, SITE_NAME, SITE_URL } from './app/utils/site'
 import { visualizer } from 'rollup-plugin-visualizer'
 
 
 
 const studioEnabled = process.env.NUXT_STUDIO === 'true' // Windows 下 nuxt-component-meta 仍有路径问题
+const isDev = process.env.NODE_ENV === 'development'
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: {
-    enabled: process.env.NODE_ENV === 'development'
+    enabled: isDev
   },
 
 
@@ -29,6 +30,7 @@ export default defineNuxtConfig({
 
   // Nuxt UI 配置 - 启用 MDC 渲染
   ui: {
+    colorMode: false,
     mdc: true,  // 启用 Prose 组件用于 Markdown 渲染
     content: true  // 启用 Content 相关组件
   },
@@ -43,7 +45,7 @@ export default defineNuxtConfig({
           'rehype-katex': {}
         },
         highlight: {
-          theme: 'github-dark',
+          theme: 'github-light',
           preload: ['ts', 'js', 'css', 'vue', 'bash', 'md', 'yaml', 'json']
         }
       }
@@ -60,7 +62,7 @@ export default defineNuxtConfig({
       script: [
         {
           // 在 HTML 解析时立即设置主题，并短暂隐藏内容避免首屏未样式化闪烁
-          innerHTML: `(function(){var d=document.documentElement;d.classList.add('no-fouc');try{var t=localStorage.getItem('theme')||'dark';d.setAttribute('data-theme',t);if(t==='dark')d.classList.add('dark');else d.classList.remove('dark');}catch(e){}setTimeout(function(){d.classList.remove('no-fouc')},5000)})()`,
+          innerHTML: `(function(){var d=document.documentElement;d.classList.add('no-fouc');try{d.setAttribute('data-theme','light');d.classList.remove('dark');d.classList.add('light')}catch(e){}setTimeout(function(){d.classList.remove('no-fouc')},5000)})()`,
           type: 'text/javascript',
           tagPosition: 'head'
         }
@@ -70,6 +72,15 @@ export default defineNuxtConfig({
           rel: 'icon',
           type: 'image/svg+xml',
           href: SITE_ASSETS.favicon
+        },
+        {
+          rel: 'apple-touch-icon',
+          sizes: '180x180',
+          href: SITE_ASSETS.appleTouchIcon
+        },
+        {
+          rel: 'manifest',
+          href: SITE_ASSETS.webManifest
         },
         {
           rel: 'stylesheet',
@@ -113,22 +124,18 @@ export default defineNuxtConfig({
     '~/assets/styles/ui.css',
     '~/assets/styles/variables.css',
     '~/assets/styles/global.css',
-    '~/assets/styles/studio-light.css'
+    ...(studioEnabled ? ['~/assets/styles/studio-light.css'] : [])
   ],
 
   i18n: {
-    baseUrl: 'https://bitfsae.xin',
+    baseUrl: SITE_URL,
     locales: [
       { code: 'en', file: 'en.json', name: 'English', language: 'en-US' },
       { code: 'zh', file: 'zh.json', name: '简体中文', language: 'zh-CN' }
     ],
     defaultLocale: 'zh',
     strategy: 'prefix_except_default',
-    detectBrowserLanguage: {
-      useCookie: true,
-      cookieKey: 'i18n_redirected',
-      fallbackLocale: 'zh'
-    }
+    detectBrowserLanguage: false
   },
 
   image: {
@@ -172,6 +179,9 @@ export default defineNuxtConfig({
     css: {
       devSourcemap: false  // 消除 @tailwindcss/vite sourcemap 警告
     },
+    optimizeDeps: {
+      include: ['@vue/devtools-core', '@vue/devtools-kit']
+    },
     plugins: process.env.ANALYZE === 'false'
       ? [
           visualizer({
@@ -186,33 +196,19 @@ export default defineNuxtConfig({
 
   // SEO 配置
   runtimeConfig: {
-    // 1. 为 Auth Utils 的 Session 密码占座（运行时由 NUXT_SESSION_PASSWORD 环境变量覆盖）
-    session: {
-      password: ''
-    },
-    // 2. 为 GitHub OAuth 占座（运行时由 NUXT_OAUTH_GITHUB_CLIENT_ID/SECRET 环境变量覆盖）
-    oauth: {
-      github: {
-        clientId: '',
-        clientSecret: ''
-      }
-    },
-    // 3. IndexNow 配置（可通过环境变量覆盖）
-    indexnowKey: process.env.NUXT_INDEXNOW_KEY || 'fc0dc79414c346beba9e3e0272dce1c5',
-    indexnowSyncSecret: process.env.NUXT_INDEXNOW_SYNC_SECRET || '',
     // studio 的 runtimeConfig 由 nuxt-studio 模块自动注入，不要在此手动定义
     // （手动定义会覆盖模块默认值，导致缺少 repository.private 等字段）
     public: {
-      siteUrl: 'https://bitfsae.xin',
-      siteName: 'BITFSAE',
-      siteDescription: '北京理工大学纯电动方程式赛车队(BITFSAE)致力于设计、制造高性能电动方程式赛车,参加中国大学生方程式汽车大赛。',
+      siteUrl: SITE_URL,
+      siteName: SITE_NAME,
+      siteDescription: '驭鲨向光，极者无疆。北京理工大学纯电动方程式赛车队(BITFSAE)致力于设计、制造高性能电动方程式赛车,参加中国大学生方程式汽车大赛。',
       language: 'zh'
     }
   },
   site: {
-    url: 'https://bitfsae.xin',
-    name: 'BITFSAE',
-    description: '北京理工大学纯电动方程式赛车队(BITFSAE)致力于设计、制造高性能电动方程式赛车,参加中国大学生方程式汽车大赛。',
+    url: SITE_URL,
+    name: SITE_NAME,
+    description: '驭鲨向光，极者无疆。北京理工大学纯电动方程式赛车队(BITFSAE)致力于设计、制造高性能电动方程式赛车,参加中国大学生方程式汽车大赛。',
     defaultLocale: 'zh'
   },
   sitemap: {
@@ -224,7 +220,7 @@ export default defineNuxtConfig({
   },
   robots: {
     allow: '/',
-    sitemap: 'https://bitfsae.xin/sitemap.xml'
+    sitemap: `${SITE_URL}/sitemap.xml`
   },
 
   // Nuxt Studio 配置（仅在 NUXT_STUDIO=true 时注入，避免 Windows 下 nuxt-component-meta 报错影响日常 dev）
@@ -234,13 +230,13 @@ export default defineNuxtConfig({
           repository: {
             provider: 'github',
             owner: 'totok22',
-            repo: 'bitfsae-nuxt',
+            repo: 'BITFSAE-team-portal',
             branch: 'main',
-            private: true  // 公开仓库使用 public_repo scope，私有仓库改为 true
+            private: false
           },
           auth: {
             github: {
-              // 通过 GitHub Secrets → deploy.yml 环境变量 STUDIO_GITHUB_CLIENT_ID / STUDIO_GITHUB_CLIENT_SECRET 注入
+              // Provide OAuth credentials through local environment variables or a secret manager.
               clientId: process.env.STUDIO_GITHUB_CLIENT_ID,
               clientSecret: process.env.STUDIO_GITHUB_CLIENT_SECRET
             }
@@ -252,23 +248,23 @@ export default defineNuxtConfig({
   // 混合渲染策略
   routeRules: {
     // 预渲染静态页面
-    '/': { prerender: true },
-    '/about': { prerender: true },
-    '/sponsors': { prerender: true },
-    '/cars': { prerender: true },
+    '/': isDev ? {} : { prerender: true },
+    '/about': isDev ? {} : { prerender: true },
+    '/cars': isDev ? {} : { prerender: true },
+    '/events': isDev ? {} : { prerender: true },
 
     // 避免 /sw.js 被前端路由接管产生 warn
     '/sw.js': { static: true },
 
     // ISR 策略：新闻页面（开发环境禁用，避免内容调试时命中陈旧缓存）
-    '/news': process.env.NODE_ENV === 'development' ? {} : { swr: 3600 },
-    '/news/**': process.env.NODE_ENV === 'development' ? {} : { swr: 3600 },
+    '/news': isDev ? {} : { swr: 3600 },
+    '/news/**': isDev ? {} : { swr: 3600 },
 
     // API 路由缓存（开发环境禁用，避免调试时命中陈旧缓存）
     '/api/downloads/**': { headers: { 'cache-control': 'no-store' } },
-    '/api/news': process.env.NODE_ENV === 'development' ? {} : { swr: 1800 },  // 30分钟
-    '/api/cars': process.env.NODE_ENV === 'development' ? {} : { swr: 7200 },  // 2小时
-    '/api/events': process.env.NODE_ENV === 'development' ? {} : { swr: 3600 } // 1小时
+    '/api/news': isDev ? {} : { swr: 1800 },  // 30分钟
+    '/api/cars': isDev ? {} : { swr: 7200 },  // 2小时
+    '/api/events': isDev ? {} : { swr: 3600 } // 1小时
   },
 
 } as any)

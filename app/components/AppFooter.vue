@@ -2,7 +2,7 @@
   <footer>
     <div class="footer-content">
       <div class="footer-section footer-brand">
-        <NuxtImg src="/assets/images/bitfsae.svg" alt="BITFSAE Logo" class="logo-small" loading="lazy" />
+        <NuxtImg :src="SITE_ASSETS.brandLogo" alt="BITFSAE Logo" class="logo-small" loading="lazy" />
         <p style="display: flex; align-items: center; gap: 8px;">
           <Icon name="ri:calendar-line" style="width: 16px; height: 16px;" />
           Est. 2009
@@ -19,27 +19,50 @@
 
       <div class="footer-section">
         <h3>{{ $t('footerContact') }}</h3>
-        <a href="mailto:wulibo@bitfsae.xin" class="contact-item">
+        <a :href="`mailto:${SITE_EMAIL}`" class="contact-item">
           <Icon name="mdi:email" style="width: 16px; height: 16px;" />
-          wulibo@bitfsae.xin
+          {{ SITE_EMAIL }}
         </a>
 
-        <div style="margin-top: 30px;">
-          <h3>{{ $t('telemetrySystem') }}</h3>
-          <button type="button" @click="showLoginInfo" class="telemetry-entry"
-             style="margin-top: 0; background: transparent; padding: 0; border: none; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--card-bg); border: 1px solid var(--glass-border); transition: all 0.3s ease; cursor: pointer;"
-             :aria-label="$t('telemetrySystem')">
-            <Icon name="ri:radar-fill" style="width: 18px; height: 18px;" />
-          </button>
-        </div>
+        <div class="footer-actions-row">
+          <div class="footer-action-item">
+            <h3>{{ $t('telemetrySystem') }}</h3>
+            <button
+              type="button"
+              class="footer-icon-entry"
+              :aria-label="$t('telemetrySystem')"
+              :title="$t('telemetrySystem')"
+              @click="showLoginInfo"
+            >
+              <Icon name="ri:radar-fill" style="width: 18px; height: 18px;" />
+            </button>
+          </div>
 
-        <div style="margin-top: 30px;">
-          <h3>{{ $t('openSource') }}</h3>
-          <a :href="EXTERNAL_LINKS.github" target="_blank" rel="noopener noreferrer" class="github-entry"
-             style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--card-bg); border: 1px solid var(--glass-border); transition: all 0.3s ease; text-decoration: none; color: var(--text-dim);"
-             :aria-label="$t('openSource')">
-            <Icon name="simple-icons:github" style="width: 18px; height: 18px;" />
-          </a>
+          <div class="footer-action-item">
+            <h3>{{ $t('openSource') }}</h3>
+            <button
+              type="button"
+              class="footer-icon-entry"
+              :aria-label="$t('openSource')"
+              :title="$t('openSource')"
+              @click="showRepos"
+            >
+              <Icon name="simple-icons:github" style="width: 18px; height: 18px;" />
+            </button>
+          </div>
+
+          <div class="footer-action-item">
+            <h3>{{ $t('tidocToolName') }}</h3>
+            <button
+              type="button"
+              class="footer-icon-entry"
+              :aria-label="$t('downloadTidoc')"
+              :title="$t('downloadTidoc')"
+              @click="showTidocDownload"
+            >
+              <Icon name="ri:file-list-3-fill" style="width: 18px; height: 18px;" />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -51,8 +74,8 @@
                loading="lazy"
                format="webp,jpg"
                quality="85"
-               sizes="sm:80vw md:60vw lg:400px"
-               style="opacity: 1; filter: none; width: 400px;" />
+               sizes="sm:80vw md:60vw lg:520px"
+               style="opacity: 1; filter: none;" />
         </div>
 
         <div style="margin-top: 30px;">
@@ -97,10 +120,20 @@
 
 <script setup>
 import { IMAGE_URLS } from '~/utils/data'
-import { EXTERNAL_LINKS } from '~/utils/site'
+import { EXTERNAL_LINKS, SITE_ASSETS, SITE_EMAIL } from '~/utils/site'
 const { openLoginModal } = useLoginModal()
+const { openReposModal } = useReposModal()
+const { openTidocDownloadModal } = useTidocDownloadModal()
 
 const showLoginInfo = () => {
   openLoginModal()
+}
+
+const showRepos = () => {
+  openReposModal()
+}
+
+const showTidocDownload = () => {
+  openTidocDownloadModal()
 }
 </script>

@@ -27,7 +27,7 @@ function isTrustedHost(input: string | undefined): boolean {
   try {
     const url = new URL(input)
     const host = url.hostname.toLowerCase()
-    return host === 'bitfsae.xin' || host === 'www.bitfsae.xin' || host === 'localhost' || host === '127.0.0.1'
+    return host === 'bitfsae.com' || host === 'www.bitfsae.com' || host === 'localhost' || host === '127.0.0.1'
   } catch {
     return false
   }
